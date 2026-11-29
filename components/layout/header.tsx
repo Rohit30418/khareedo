@@ -3,20 +3,17 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useDispatch, useSelector } from "react-redux";
-import { signOut } from "firebase/auth";
-import { auth } from "../../../services/firebase";
-import { toast } from "react-toastify";
-import { logoutUser } from "../../../Redux/UserSlice";
-import { Menu } from "../../../utils/MenuData";
-import { CartItem } from "@/types/cart";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { toast } from "@/lib/toast";
+import { logoutUser } from "@/store/user-slice";
+import { Menu } from "@/utils/menu-data";
+import type { CartItem } from "@/types/cart";
 
 const formatCategory = (value:string):string => String(value || "").replace(/-/g, " ").replace(/\b\w/g, char => char.toUpperCase());
 
 function readGuestCart(): Pick<CartItem, "quantity">[] {
   try {
     const data:unknown = JSON.parse(localStorage.getItem("cartItem") || "[]");
-    if(!Array.isArray(data)) return[]
    if (!Array.isArray(data)) return [];
 
 return data.filter(
@@ -35,12 +32,12 @@ return data.filter(
 const categories = [...new Set(Menu.flatMap(group => group.sub))];
 
 const Header = () => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const router = useRouter();
   const pathname = usePathname();
-  const user = useSelector(state => state?.user?.userData);
-  const isLoggedIn = useSelector(state => Boolean(state?.user?.isLoggedIn));
-  const accountCart = useSelector(state => state?.user?.myCart || []);
+  const user = useAppSelector(state => state?.user?.userData);
+  const isLoggedIn = useAppSelector(state => Boolean(state?.user?.isLoggedIn));
+  const accountCart = useAppSelector(state => state?.user?.myCart || []);
   const [guestCart, setGuestCart] = useState<Pick<CartItem,"quantity">[]>([]);
   const [query, setQuery] = useState("");
   const [searchActive, setSearchActive] = useState(false);
@@ -92,7 +89,7 @@ const Header = () => {
    const closeOutside = (event: PointerEvent) => {
   if (!(event.target instanceof Node)) return;
 
-  if (searchRef.current && !searchRef.current.contains(event.target))
+  if (!(event.target instanceof Element && event.target.closest(".kh-search")) && searchRef.current && !searchRef.current.contains(event.target))
     setSearchActive(false);
 
   if (navigationRef.current && !navigationRef.current.contains(event.target)) {
@@ -130,9 +127,9 @@ const Header = () => {
     }
   };
 
-  const logout = async () => {
+  const logout = () => {
     try {
-      await signOut(auth);
+      // Real session termination will be connected in the backend phase.
       dispatch(logoutUser());
       setAccountOpen(false);
       setMobileOpen(false);
