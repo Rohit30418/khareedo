@@ -1,0 +1,3 @@
+import Link from "next/link";
+import InnerBanner from "@/common/InnerBanner";
+export default function OrderPage() { return <div className="kh-orders kh-page kh-order-experience"><InnerBanner title="Your orders" /><div className="container mx-auto px-5 kh-order-page"><div className="kh-order-empty"><span className="kh-order-empty-symbol"><i className="fa-solid fa-bag-shopping" aria-hidden="true"/></span><h2>No demo orders yet.</h2><p>Order history will be connected in the backend phase.</p><Link href="/productCategory/mobile-accessories" className="kh-pill kh-pill-primary">Explore the catalogue</Link></div></div></div>; }

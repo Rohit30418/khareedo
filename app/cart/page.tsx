@@ -1,5 +1,2 @@
-export default function cart(){
-    return <>
-    welcome to cart
-    </>
-}
+import Cart from "@/features/cart/Cart";
+export default function CartPage() { return <Cart />; }
