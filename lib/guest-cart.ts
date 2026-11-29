@@ -14,7 +14,7 @@ function isCartItem(item: unknown): item is CartItem {
 export function readGuestCart(): CartItem[] {
   try {
     const data: unknown = JSON.parse(localStorage.getItem("cartItem") || "[]");
-    return Array.isArray(data) ? data.filter(isCartItem).map(item => ({ ...item, tempid: item.tempid || item.id || crypto.randomUUID() })) : [];
+    return Array.isArray(data) ? data.filter(isCartItem).map((item, index) => ({ ...item, tempid: item.tempid || item.id || `legacy-${item.itemId}-${item.date}-${index}` })) : [];
   } catch { return []; }
 }
 export function writeGuestCart(items: CartItem[]) {

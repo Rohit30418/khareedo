@@ -26,22 +26,22 @@ const quickChips = [
   { label: "✨ Beauty", text: "Help me explore beauty products" },
   { label: "🏠 Home finds", text: "I want to explore home decoration" },
 ];
-const welcomeMessage = name => name
+const welcomeMessage = (name: string) => name
   ? "Hey " + name.split(" ")[0] + "! 👋\nI can help you discover products and browse the collections. What are you looking for?"
   : "Hey there! 👋\nI'm your shopping guide. Tell me what you're looking for and I'll help you find a collection.";
-const normalized = value => String(value || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
-const findCategory = value => {
+const normalized = (value: string) => String(value || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+const findCategory = (value: string) => {
   const phrase = " " + normalized(value) + " ";
   return Object.entries(categoryKeywords).find(([, words]) =>
     words.some(keyword => phrase.includes(" " + keyword + " "))
   )?.[0] || null;
 };
-const formatINR = value => "₹" + Math.floor(Number(value || 0) * 85).toLocaleString("en-IN");
-const plural = value => value.length === 1 ? "option" : "options";
+const formatINR = (value: number) => "₹" + Math.floor(Number(value || 0) * 85).toLocaleString("en-IN");
+const plural = (value: Product[]) => value.length === 1 ? "option" : "options";
 
 // Render readable emphasis and known internal category paths as React nodes.
 // Render external responses only as safe React text nodes, never as raw HTML.
-const MessageText = ({ text }) => {
+const MessageText = ({ text }: { text: string }) => {
   const parts = String(text || "").split(/(\/productCategory\/[a-z0-9-]+|\*\*[^*]+\*\*|\n)/gi);
   return parts.map((part, index) => {
     if (part === "\n") return <br key={index} />;
@@ -55,25 +55,29 @@ const MessageText = ({ text }) => {
   });
 };
 
-const Avatar = ({ small = false }) => (
+const Avatar = ({ small = false }: { small?: boolean }) => (
   <span className={"kh-chat-avatar" + (small ? " kh-chat-avatar-small" : "")} aria-hidden="true">
     <i className="fa-solid fa-wand-magic-sparkles" />
   </span>
 );
 
+import type { Product } from "@/types/product";
+type ChatMessage = { role: "bot" | "user"; content: string };
 const Chatbot = () => {
   const user = useAppSelector(state => state?.user?.userData);
   const name = user?.displayName || "";
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const [isOpen, setIsOpen] = useState(false);
   const [teaserVisible, setTeaserVisible] = useState(false);
   const [teaserDismissed, setTeaserDismissed] = useState(false);
-  const [messages, setMessages] = useState(() => [{ role: "bot", content: welcomeMessage("") }]);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [{ role: "bot", content: welcomeMessage("") }]);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const aiReady = false;
-  const launcherRef = useRef(null);
-  const inputRef = useRef(null);
-  const scrollRef = useRef(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const typingRef = useRef(false);
 
   // The invitation is only a small teaser, never an automatically opened chat.
@@ -95,7 +99,7 @@ const Chatbot = () => {
   useEffect(() => {
     if (!isOpen) return;
     inputRef.current?.focus();
-    const onEscape = event => {
+    const onEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") closeChat();
     };
     window.addEventListener("keydown", onEscape);
@@ -119,7 +123,7 @@ const Chatbot = () => {
     setTeaserVisible(false);
   };
 
-  const send = async (override) => {
+  const send = async (override?: string) => {
     const promptText = String(override ?? input).trim();
     if (!promptText || typingRef.current) return;
     typingRef.current = true;
@@ -127,8 +131,8 @@ const Chatbot = () => {
     setInput("");
     setIsTyping(true);
 
-    let detectedCategory = findCategory(promptText);
-    let recommended = [];
+    const detectedCategory = findCategory(promptText);
+    let recommended: Product[] = [];
     if (detectedCategory) {
       try {
         const response = await fetch("https://dummyjson.com/products/category/" + encodeURIComponent(detectedCategory) + "?limit=6");
@@ -209,7 +213,7 @@ const Chatbot = () => {
                 <i className="fa-solid fa-arrow-up" aria-hidden="true"/>
               </button>
             </div>
-            <p>Demo assistant · Third-party AI may process messages when available.</p>
+            <p>Demo assistant · Local category matching; product results from the demo catalogue.</p>
           </form>
         </section>
       )}
@@ -237,7 +241,7 @@ const Chatbot = () => {
   );
 
   // Portal escapes sticky header stacking contexts, transforms and overflow clipping.
-  return createPortal(widget, document.body);
+  return mounted ? createPortal(widget, document.body) : null;
 };
 
 export default Chatbot;

@@ -7,7 +7,7 @@ import { displayPrice } from "@/utils/catalog";
 import MainBody from "./MainBody";
 import type { Product, ProductList } from "@/types/product";
 
-// The 3D viewer stays an optional, lazy-loaded interaction.
+// Keep the original 3D control visible; restore its viewer after the React 19 compatibility check.
 const productPath = (product: Product | null) =>
   product ? `/${slugify(product.category)}/${slugify(product.title)}/${btoa(String(product.id)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "")}`
     : "/productCategory/mobile-accessories";

@@ -8,25 +8,13 @@ import { toast } from "@/lib/toast";
 import { logoutUser } from "@/store/user-slice";
 import { Menu } from "@/utils/menu-data";
 import type { CartItem } from "@/types/cart";
+import { readGuestCart as readStoredCart } from "@/lib/guest-cart";
 
 const formatCategory = (value:string):string => String(value || "").replace(/-/g, " ").replace(/\b\w/g, char => char.toUpperCase());
 
+// Header only needs the quantity; the storage helper validates the complete item.
 function readGuestCart(): Pick<CartItem, "quantity">[] {
-  try {
-    const data:unknown = JSON.parse(localStorage.getItem("cartItem") || "[]");
-   if (!Array.isArray(data)) return [];
-
-return data.filter(
-  (item:unknown): item is Pick<CartItem, "quantity"> =>
-    item !== null &&
-    typeof item === "object" &&
-    !Array.isArray(item) &&
-    "quantity" in item &&
-    typeof item.quantity === "number"
-);
-  } catch {
-    return [];
-  }
+  return readStoredCart();
 }
 
 const categories = [...new Set(Menu.flatMap(group => group.sub))];
