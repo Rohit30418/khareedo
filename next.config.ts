@@ -5,8 +5,8 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Cache Components will be enabled in the server rendering lesson.
+  cacheComponents: false,
   turbopack: {
     rules: {
       "*.css": {

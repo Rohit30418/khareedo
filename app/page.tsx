@@ -1,5 +1,2 @@
-export default function home(){
-  return <>
-  <h1>welcome to khareddo website join us now</h1>
-  </>
-}
+import { LandingMain } from "@/components/home/Landingmain";
+export default function HomePage() { return <LandingMain />; }

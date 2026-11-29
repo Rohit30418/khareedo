@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Khareedo — Next.js frontend migration
 
-## Getting Started
+This is the existing Khareedo storefront migrated from React/Vite to Next.js App Router. Original source: [modern storefront branch](https://github.com/Rohit30418/ecommerceWeb-/tree/feat/khareedo-modern-storefront).
 
-First, run the development server:
+## Start locally
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. Run `npm run typecheck` and `npm run build` to verify the project before merging.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `app/`: App Router pages, shared layout, providers, loading and error UI
+- `components/`: storefront UI, homepage, catalogue, product details, header and footer
+- `features/`: cart, login/register, checkout preview and order UI
+- `store/`: Redux Toolkit slices, store factory and typed hooks
+- `types/`: shared Product and CartItem interfaces
+- `services/`: typed React Query catalogue hook
+- `lib/`: guest cart storage and local notifications
+- `common/`, `ui/`, `utils/`: reusable UI and helpers
+- `styles/`, `public/`: original storefront CSS and assets
 
-## Learn More
+## Frontend phase boundaries
 
-To learn more about Next.js, take a look at the following resources:
+Products still use the original DummyJSON demo catalogue. Guests can browse, add, update and remove cart items locally. Login, register, payment and orders are previews only: no credentials, personal information, real payment or order data is submitted. Firebase is not used by this migration. The original 3D preview is disabled pending React 19 library compatibility and asset migration. The shopping guide uses category matching instead of the optional external AI service. Heading animation uses CSS and the notifications use a small local component rather than adding dependencies. Cache Components are disabled until the rendering/caching lesson.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+No production authentication or backend exists yet. Do not enter real credentials or payment details. Next.js and dependency versions are unchanged. The original UI is the design reference, but visual parity and runtime/build checks must still be performed locally.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Learning
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See [docs/learning-plan.md](docs/learning-plan.md). Work one concept at a time, not one type annotation at a time.
