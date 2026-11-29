@@ -1,0 +1,68 @@
+"use client";
+import React, { useMemo } from "react";
+import Link from "next/link";
+import { toast } from "@/lib/toast";
+import { Starrate } from "../../ui/Starrate";
+import LazyImg from "../../common/LazyImg";
+import { addGuestCartItem } from "@/lib/guest-cart";
+import type { Product } from "@/types/product";
+import { slugify } from "../../features/Slugify";
+
+const encodeId = (id: number) => btoa(String(id)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+
+const ProductCard = ({ item }: { item: Product }) => {
+  const productUrl = `/${slugify(item.category)}/${slugify(item.title)}/${encodeId(item.id)}`;
+  const priceData = useMemo(() => {
+    const original = Math.floor(Number(item.price || 0) * 85);
+    const discounted = Math.floor(original * (1 - Number(item.discountPercentage || 0) / 100));
+    return { original, discounted };
+  }, [item.price, item.discountPercentage]);
+
+  const addToCart = () => {
+    try {
+      addGuestCartItem(item, 1);
+      toast.success("Added to your cart");
+    } catch {
+      toast.error("Could not save the cart in this browser");
+    }
+  };
+
+  return (
+    <article className="kh-card group flex flex-col">
+      <div className="kh-card-image relative overflow-hidden">
+        {Number(item.discountPercentage) > 0 && (
+          <span className="kh-card-discount absolute top-3 left-3 z-10 font-bold px-2.5 py-1">
+            {Math.round(item.discountPercentage)}% off
+          </span>
+        )}
+        <Link href={productUrl} className="block h-full p-5 md:p-8" aria-label={`View details for ${item.title}`}>
+          <LazyImg alt={item.title} src={item.thumbnail} className="w-full h-full object-contain" />
+        </Link>
+      </div>
+      <div className="kh-card-info p-4 flex-1">
+        <p className="text-xs text-gray-500 capitalize mb-2">{String(item.category).replace(/-/g, " ")}</p>
+        <Link href={productUrl} className="block mb-2">
+          <h3 className="text-gray-900 font-bold text-sm sm:text-base line-clamp-2 hover:text-brandOrange transition-colors">{item.title}</h3>
+        </Link>
+        <div className="flex items-center gap-2 text-xs text-gray-500 mb-3">
+          <Starrate rating={Math.floor(Number(item.rating || 0))} />
+          <span>{Number(item.rating || 0).toFixed(1)}</span>
+        </div>
+        <div className="flex flex-wrap gap-x-2 items-baseline">
+          <strong className="kh-card-price">₹{priceData.discounted.toLocaleString("en-IN")}</strong>
+          {priceData.original > priceData.discounted && (
+            <span className="text-xs text-gray-400 line-through">₹{priceData.original.toLocaleString("en-IN")}</span>
+          )}
+        </div>
+      </div>
+      <div className="kh-card-cta">
+        <button type="button" className="w-full font-bold" onClick={addToCart}
+          aria-label={`Add ${item.title} to cart`}>
+          <i className="fa-solid fa-bag-shopping mr-2" aria-hidden="true" /> Add to cart
+        </button>
+      </div>
+    </article>
+  );
+};
+
+export default ProductCard;
