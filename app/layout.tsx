@@ -9,6 +9,8 @@ import "@/styles/premium-finish.css";
 import "@/styles/experience-2026.css";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
+import Chatbot from "@/components/layout/chatbot";
+import "@/styles/concierge.css";
 import Providers from "./providers";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -22,7 +24,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <body className="min-h-full"><Providers>
       <div className="kh-app-shell">
         <a className="kh-skip-link" href="#main-content">Skip to main content</a>
-        <Header /><main id="main-content">{children}</main><Footer />
+        <Header /><main id="main-content">{children}</main><Footer /><Chatbot />
       </div>
     </Providers></body>
   </html>;

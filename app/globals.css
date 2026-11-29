@@ -8,3 +8,6 @@
 }
 :root { color-scheme: light; }
 body { background: #fff; color: #171717; font-family: var(--font-geist-sans), Arial, sans-serif; }
+
+@keyframes khHeadingIn { from { transform: translateY(40px); opacity: 0; filter: blur(10px); } to { transform: translateY(0); opacity: 1; filter: blur(0); } }
+@media (prefers-reduced-motion: reduce) { .word { animation: none !important; } }

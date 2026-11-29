@@ -13,8 +13,8 @@ const getCartPrice = (item: CartItem) => {
 };
 
 const Cart = () => {
-  const isCheckOut = false;
-  const userDetails: { firstName?: string; lastName?: string; email?: string; address?: string } = {};
+  const [isCheckOut, setIsCheckOut] = useState(false);
+  const userDetails = { firstName: "Guest preview", lastName: "", email: "Not connected", address: "Not connected" };
   const [copyCartItems, setCopyCartItems] = useState<CartItem[]>([]);
   const [pageNo, setPageNo] = useState(1);
   const router = useRouter();
@@ -35,8 +35,8 @@ const Cart = () => {
   }, []);
 
   const placeOrder = () => {
-    toast.info("Checkout will be connected in the backend phase.");
-    router.push("/login");
+    setIsCheckOut(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const totalPrice = copyCartItems.reduce(
@@ -150,7 +150,7 @@ const Cart = () => {
                           <div className="flex items-center bg-gray-50 dark:bg-gray-700 rounded-lg p-1 border dark:border-gray-600">
                             <button
                               className="w-8 h-8 flex items-center justify-center rounded-md bg-white dark:bg-gray-600 shadow-sm text-gray-600 dark:text-white hover:bg-gray-100 disabled:opacity-50 transition"
-                              onClick={() => updateCartItemQuantity(item.id || item.tempid, item.quantity - 1)}
+                              onClick={() => updateCartItemQuantity(item.tempid || item.id, item.quantity - 1)}
                               disabled={item.quantity <= 1}
                             >
                               -
@@ -211,7 +211,7 @@ const Cart = () => {
                     <span className="w-8 h-8 rounded-full bg-brandOrange text-white flex items-center justify-center text-sm">
                         <i className="fas fa-check"></i>
                     </span>
-                    Confirm Details
+                    Confirm Details — preview
                   </h2>
                 </div>
                 
@@ -251,11 +251,10 @@ const Cart = () => {
                     <button
                       onClick={() => {
                         router.push("/payment");
-                        localStorage.setItem("totalPrice", String(totalPrice));
                       }}
                       className="flex-1 px-6 py-3 bg-brandOrange text-white rounded-xl font-bold hover:bg-[#be80f4] hover:shadow-lg transition shadow-orange-200"
                     >
-                      Proceed to Payment
+                      Preview Payment
                     </button>
                   </div>
                 </div>
