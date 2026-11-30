@@ -1,42 +1,27 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AboutProduct from "@/components/Product/AboutProduct";
-import type { Product } from "@/types/product";
+import { decodeProductId, getProduct } from "@/services/catalog.server";
 
-function decodeProductId(encoded: string): number | null {
-  try {
-    const decoded = atob(encoded.replace(/-/g, "+").replace(/_/g, "/"));
-    if (!/^[1-9]\d*$/.test(decoded)) return null;
-    const id = Number(decoded);
-    return Number.isSafeInteger(id) ? id : null;
-  } catch {
-    return null;
-  }
+type Props = { params: Promise<{ category: string; slug: string; encId: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const id = decodeProductId((await params).encId);
+  const product = id === null ? null : await getProduct(id);
+  if (!product) return { title: "Product not found", robots: { index: false } };
+  return {
+    title: product.title,
+    description: product.description,
+    openGraph: { title: product.title, description: product.description, images: [product.thumbnail] },
+    twitter: { card: "summary_large_image", title: product.title, description: product.description, images: [product.thumbnail] },
+  };
 }
 
-async function getProduct(id: number): Promise<Product | null> {
-  const response = await fetch(`https://dummyjson.com/products/${id}`, {
-    cache: "no-store",
-  });
-
-  if (response.status === 404) return null;
-  if (!response.ok) {
-    throw new Error(`Catalogue request failed: ${response.status}`);
-  }
-
-  return (await response.json()) as Product;
-}
-
-export default async function ProductPage({
-  params,
-}: {
-  params: Promise<{ category: string; slug: string; encId: string }>;
-}) {
+export default async function ProductPage({ params }: Props) {
   const { encId } = await params;
   const id = decodeProductId(encId);
   if (id === null) notFound();
-
   const product = await getProduct(id);
   if (!product) notFound();
-
   return <AboutProduct key={encId} product={product} />;
 }
