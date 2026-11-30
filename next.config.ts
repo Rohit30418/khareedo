@@ -5,7 +5,8 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
-  // Cache Components will be enabled in the server rendering lesson.
+  images: { remotePatterns: [{ protocol: "https", hostname: "cdn.dummyjson.com", pathname: "/**" }] },
+  // Use the standard App Router caching model for explicit SSR and ISR examples.
   cacheComponents: false,
   turbopack: {
     rules: {
