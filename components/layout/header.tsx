@@ -105,15 +105,12 @@ const Header = () => {
 
   const search = (event:React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const match = suggestions[0];
-    if (match) {
-      router.push("/productCategory/" + encodeURIComponent(match));
-      setQuery("");
-      setSearchActive(false);
-      setMobileOpen(false);
-    } else if (query.trim()) {
-      toast.info("No matching category. Try another search.");
-    }
+    const term = query.trim().slice(0, 100);
+    if (!term) return;
+    router.push("/search?q=" + encodeURIComponent(term));
+    setQuery("");
+    setSearchActive(false);
+    setMobileOpen(false);
   };
 
   const logout = () => {
@@ -135,15 +132,15 @@ const Header = () => {
       <input
         type="search"
         autoComplete="off"
-        aria-label="Search product categories"
+        aria-label="Search products"
         aria-expanded={Boolean(searchActive && suggestions.length)}
         aria-controls={compact ? "kh-mobile-suggest" : "kh-desktop-suggest"}
-        placeholder="Search collections, accessories, tech..."
+        placeholder="Search products or collections..."
         value={query}
         onFocus={() => setSearchActive(true)}
         onChange={event => { setQuery(event.target.value); setSearchActive(true); }}
       />
-      <button type="submit" aria-label="Search categories"><i className="fa-solid fa-arrow-right" aria-hidden="true" /></button>
+      <button type="submit" aria-label="Search products"><i className="fa-solid fa-arrow-right" aria-hidden="true" /></button>
       {searchActive && query.trim() && (
         <div className="kh-suggest" id={compact ? "kh-mobile-suggest" : "kh-desktop-suggest"}>
           <div className="kh-suggest-title">Matching categories</div>
@@ -152,7 +149,7 @@ const Header = () => {
               onClick={() => { setQuery(""); setMobileOpen(false); setSearchActive(false); }}>
               <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />{formatCategory(item)}
             </Link>
-          )) : <p>No matching categories found.</p>}
+          )) : <p>Press Enter to search products.</p>}
         </div>
       )}
     </form>
