@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, type ReactNode } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { slugify } from "@/features/Slugify";
 import { displayPrice } from "@/utils/catalog";
 import type { Product } from "@/types/product";
@@ -58,7 +59,7 @@ export const LandingMain = ({ products, children }: { products: Product[]; child
               </div>
               <div className="kh-wow-stage-tag"><span className="kh-wow-live-dot"/> THE EDIT / 01</div>
               <div className="kh-wow-object-wrap" key={product?.id || "fallback"}>
-                <img src={imageSource} alt={product?.title || "Featured headphones"} width={570} height={570} fetchPriority="high" decoding="async" className="kh-wow-image"/>
+                <Image src={imageSource} alt={product?.title || "Featured headphones"} width={570} height={570} sizes="(max-width: 768px) 90vw, 570px" fetchPriority="high" className="kh-wow-image"/>
               </div>
               <div className="kh-wow-floating-note" aria-hidden="true"><i className="fa-solid fa-star"/> GOOD DESIGN / GOOD FINDS</div>
               <div className="kh-wow-product-bar">
