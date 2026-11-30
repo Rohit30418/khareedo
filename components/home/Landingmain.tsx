@@ -16,15 +16,14 @@ export function LandingMain({ products, children }: { products: Product[]; child
   return <div className="kh-home">
     <section className="kh-edit-hero container mx-auto px-5" aria-labelledby="home-title">
       <div className="kh-edit-copy">
-        <p className="kh-edit-label">01 / THE TECH EDIT</p>
-        <h1 id="home-title">Your everyday tech,<br/><span>sorted.</span></h1>
-        <p>Browse mobile accessories, smartphones and electronics. Compare the details, save your favourites or try the shopping bag.</p>
+        <p className="kh-edit-label">THE TECH EDIT</p>
+        <h1 id="home-title">Everyday tech.<br/><span>Better finds.</span></h1>
+        <p>Find mobile accessories and everyday electronics for work, travel and home.</p>
         <Link href="/productCategory/mobile-accessories" className="kh-pill kh-pill-primary">Shop tech essentials <span aria-hidden="true">↗</span></Link>
-        <small>Demo catalogue · No real orders or payments</small>
       </div>
       <div className="kh-edit-visual">
         <div className="kh-edit-image">
-          <Image src={product?.images[0] || product?.thumbnail || "/images/headphone.png"} alt={product?.title || "Headphones"} width={640} height={640} sizes="(max-width: 768px) 92vw, 50vw" preload={index === 0} className="kh-edit-photo" />
+          <Image src={product?.images?.[0] || product?.thumbnail || "/images/headphone.png"} alt={product?.title || "Headphones"} width={640} height={640} sizes="(max-width: 768px) 92vw, 50vw" preload={index === 0} className="kh-edit-photo" />
         </div>
         <div className="kh-edit-caption">
           <div aria-live="polite"><span className="kh-edit-label">FEATURED / {String(index + 1).padStart(2,"0")}</span>
