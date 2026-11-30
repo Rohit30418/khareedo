@@ -21,9 +21,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 async function RelatedProducts({ category, id }: { category: string; id: number }) {
-  const data = await getCategory(category);
-  const products = (data?.products ?? []).filter(item => item.id !== id);
-  return products.length ? <Relateditem products={products} /> : <p>No similar products found.</p>;
+  try {
+    const data = await getCategory(category);
+    const products = (data?.products ?? []).filter(item => item.id !== id);
+    return products.length ? <Relateditem products={products} /> : <p>No similar products found.</p>;
+  } catch {
+    return <p>Similar products are temporarily unavailable.</p>;
+  }
 }
 
 export default async function ProductPage({ params }: Props) {
