@@ -1,94 +1,42 @@
 "use client";
-import React, { useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { slugify } from "@/features/Slugify";
 import { displayPrice } from "@/utils/catalog";
 import type { Product } from "@/types/product";
 
-// Keep the original 3D control visible; restore its viewer after the React 19 compatibility check.
-const productPath = (product: Product | null) =>
-  product ? `/${slugify(product.category)}/${slugify(product.title)}/${btoa(String(product.id)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "")}`
-    : "/productCategory/mobile-accessories";
+const productPath = (product: Product) => `/${slugify(product.category)}/${slugify(product.title)}/${btoa(String(product.id)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "")}`;
 
-export const LandingMain = ({ products, children }: { products: Product[]; children: ReactNode }) => {
+export function LandingMain({ products, children }: { products: Product[]; children: ReactNode }) {
   const featured = products.slice(0, 5);
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const product = featured.length ? featured[selectedIndex % featured.length] : null;
-  const imageSource = product?.images?.[0] || product?.thumbnail || "/images/headphone.png";
-
-  const changeProduct = (delta: number) => {
-    if (featured.length < 2) return;
-    setSelectedIndex(current => (current + delta + featured.length) % featured.length);
-  };
-
-
-  return (
-    <div className="kh-home kh-experience-home">
-      <section className="kh-wow-hero" aria-labelledby="kh-wow-heading">
-        <div className="kh-wow-noise" aria-hidden="true"/>
-        <div className="container mx-auto px-5 kh-wow-container">
-          <div className="kh-wow-eyebrow">
-            <span className="kh-wow-eyebrow-line" aria-hidden="true"/>
-            KHAREEDO / THE GOOD STUFF, IN ONE PLACE
+  const [index, setIndex] = useState(0);
+  const product = featured[index % (featured.length || 1)];
+  const move = (delta: number) => setIndex(i => (i + delta + featured.length) % featured.length);
+  return <div className="kh-home">
+    <section className="kh-edit-hero container mx-auto px-5" aria-labelledby="home-title">
+      <div className="kh-edit-copy">
+        <p className="kh-edit-label">01 / THE TECH EDIT</p>
+        <h1 id="home-title">Your everyday tech,<br/><span>sorted.</span></h1>
+        <p>Browse mobile accessories, smartphones and electronics. Compare the details, save your favourites or try the shopping bag.</p>
+        <Link href="/productCategory/mobile-accessories" className="kh-pill kh-pill-primary">Shop tech essentials <span aria-hidden="true">↗</span></Link>
+        <small>Demo catalogue · No real orders or payments</small>
+      </div>
+      <div className="kh-edit-visual">
+        <div className="kh-edit-image">
+          <Image src={product?.images[0] || product?.thumbnail || "/images/headphone.png"} alt={product?.title || "Headphones"} width={640} height={640} sizes="(max-width: 768px) 92vw, 50vw" preload={index === 0} className="kh-edit-photo" />
+        </div>
+        <div className="kh-edit-caption">
+          <div aria-live="polite"><span className="kh-edit-label">FEATURED / {String(index + 1).padStart(2,"0")}</span>
+            {product ? <Link href={productPath(product)}><strong>{product.title}</strong><span>₹{displayPrice(product).toLocaleString("en-IN")}</span></Link> : <strong>Explore accessories</strong>}
           </div>
-          <div className="kh-wow-grid">
-            <div className="kh-wow-copy">
-              <h1 id="kh-wow-heading">
-                Everyday finds.<br/><em>Extraordinary</em><br/>little details<span className="kh-wow-dot">.</span>
-              </h1>
-              <p className="kh-wow-lede">The things you use every day deserve a little more thought. Discover curated tech, home and lifestyle collections in a shopping experience designed around you.</p>
-              <div className="kh-wow-actions">
-                <Link href="/productCategory/mobile-accessories" className="kh-wow-cta">
-                  Explore the collection <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"/>
-                </Link>
-                <button className="kh-wow-ghost" type="button" disabled title="3D viewer will be restored after the React 19 dependency and model check">
-                  <span><i className="fa-solid fa-cube" aria-hidden="true"/></span> View in 3D
-                </button>
-              </div>
-              <div className="kh-wow-proof" aria-label="Demo experience features">
-                <span><i className="fa-solid fa-check" aria-hidden="true"/> Real product catalogue</span>
-                <span><i className="fa-solid fa-check" aria-hidden="true"/> Interactive browsing</span>
-                <span><i className="fa-solid fa-check" aria-hidden="true"/> Demo checkout</span>
-              </div>
-            </div>
-            <div className="kh-wow-stage">
-              <div className="kh-wow-stage-halo" aria-hidden="true">
-                <span className="kh-wow-ring kh-wow-ring-one"/>
-                <span className="kh-wow-ring kh-wow-ring-two"/>
-              </div>
-              <div className="kh-wow-stage-tag"><span className="kh-wow-live-dot"/> THE EDIT / 01</div>
-              <div className="kh-wow-object-wrap" key={product?.id || "fallback"}>
-                <Image src={imageSource} alt={product?.title || "Featured headphones"} width={570} height={570} sizes="(max-width: 768px) 90vw, 570px" fetchPriority="high" className="kh-wow-image"/>
-              </div>
-              <div className="kh-wow-floating-note" aria-hidden="true"><i className="fa-solid fa-star"/> GOOD DESIGN / GOOD FINDS</div>
-              <div className="kh-wow-product-bar">
-                <div className="kh-wow-product-info" aria-live="polite" aria-atomic="true">
-                  <span>IN THE SPOTLIGHT</span>
-                  <strong>{product?.title || "Explore audio essentials"}</strong>
-                  {product && <small>₹{displayPrice(product).toLocaleString("en-IN")}</small>}
-                </div>
-                <div className="kh-wow-controls">
-                  {product && <Link href={productPath(product)} aria-label={"View " + product.title} title="View product">
-                    <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"/>
-                  </Link>}
-                  <button type="button" disabled={featured.length < 2} aria-label="Previous featured product" onClick={() => changeProduct(-1)}><i className="fa-solid fa-arrow-left" aria-hidden="true"/></button>
-                  <button type="button" disabled={featured.length < 2} aria-label="Next featured product" onClick={() => changeProduct(1)}><i className="fa-solid fa-arrow-right" aria-hidden="true"/></button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="kh-wow-footer-row">
-            <span>DISCOVER / EXPLORE / ENJOY</span>
-            <a href="#kh-categories-title">Explore collections <i className="fa-solid fa-arrow-down" aria-hidden="true"/></a>
-            <span>A SHOPPING EXPERIENCE BY ROHIT PANT</span>
+          <div className="kh-edit-controls">
+            <button type="button" onClick={() => move(-1)} disabled={featured.length < 2} aria-label="Previous featured product">←</button>
+            <button type="button" onClick={() => move(1)} disabled={featured.length < 2} aria-label="Next featured product">→</button>
           </div>
         </div>
-      </section>
-
-      {children}
-
-
-    </div>
-  );
-};
+      </div>
+    </section>
+    {children}
+  </div>;
+}
