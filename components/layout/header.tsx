@@ -21,6 +21,7 @@ const categories = [...new Set(Menu.flatMap(group => group.sub))];
 
 const Header = () => {
   const dispatch = useAppDispatch();
+  const wishlistCount = useAppSelector(state => state.wishlist.length);
   const router = useRouter();
   const pathname = usePathname();
   const user = useAppSelector(state => state?.user?.userData);
@@ -198,6 +199,7 @@ const Header = () => {
                 </div>
               )}
             </div>
+            <Link href="/wishlist" className="kh-icon-button" aria-label={`Wishlist with ${wishlistCount} items`}><i className="fa-regular fa-heart" aria-hidden="true"/><span>{wishlistCount}</span></Link>
             <Link href="/cart" className="kh-icon-button kh-cart-icon" aria-label={`Shopping bag with ${cartCount} items`}>
               <i className="fa-solid fa-bag-shopping" aria-hidden="true" />
               {cartCount > 0 && <span className="kh-bag-count">{cartCount > 99 ? "99+" : cartCount}</span>}
@@ -273,6 +275,7 @@ const Header = () => {
               ))}
             </div>
             <div className="kh-mobile-drawer-foot">
+              <Link href="/wishlist" onClick={() => setMobileOpen(false)}>Wishlist ({wishlistCount})</Link>
               <Link href="/cart" onClick={() => setMobileOpen(false)}><i className="fa-solid fa-bag-shopping" aria-hidden="true"/> Bag ({cartCount})</Link>
               {isLoggedIn ? <button type="button" onClick={logout}>Sign out</button> : <Link href="/login" onClick={() => setMobileOpen(false)}>Sign in</Link>}
             </div>
