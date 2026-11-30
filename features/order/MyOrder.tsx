@@ -35,9 +35,7 @@ const MyOrder = () => {
       <div className="container mx-auto px-5 kh-order-page">
         <div className="kh-order-page-head">
           <div>
-            <span className="kh-kicker">ACCOUNT / ORDER HISTORY</span>
-            <h1>Every choice, <em>in one place.</em></h1>
-            <p>Review the purchases recorded while exploring the Khareedo demo.</p>
+            <h2 className="text-lg font-semibold">Order history</h2>
           </div>
           <Link href="/productCategory/mobile-accessories" className="kh-pill kh-pill-outline">Keep exploring <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"/></Link>
         </div>
@@ -57,9 +55,8 @@ const MyOrder = () => {
         ) : !orders.length ? (
           <div className="kh-order-empty">
             <span className="kh-order-empty-symbol"><i className="fa-solid fa-bag-shopping" aria-hidden="true"/></span>
-            <span className="kh-order-empty-kicker">YOUR FIRST FIND IS WAITING</span>
-            <h2>No demo orders yet.</h2>
-            <p>Order history will be connected when the backend is ready. No orders are submitted in this frontend preview.</p>
+            <h2>No orders yet.</h2>
+            <p>No orders have been placed.</p>
             <Link href="/productCategory/mobile-accessories" className="kh-pill kh-pill-primary">Explore the catalogue <i className="fa-solid fa-arrow-right" aria-hidden="true"/></Link>
           </div>
         ) : (
