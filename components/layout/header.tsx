@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ThemeToggle from "./ThemeToggle";
+import BrandLogo from "./BrandLogo";
 import { useDialogFocus } from "@/lib/use-dialog-focus";
 import { usePathname, useRouter } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -162,10 +163,10 @@ const Header = () => {
 
   return (
     <div className="kh-header">
-      <div className="kh-portfolio-strip">Portfolio store · Browse the demo catalogue <Link href="/about">About this project</Link></div>
+      <div className="kh-portfolio-strip">Discover electronics, fashion, home &amp; beauty <Link href="/products">Shop the collections →</Link></div>
       <header className="kh-premium-header" ref={navigationRef}>
         <div className="container mx-auto px-5 kh-header-main">
-          <Link href="/" className="kh-premium-logo" aria-label="Khareedo home">khareedo<span className="kh-logo-period">.</span></Link>
+          <BrandLogo />
           <div className="kh-desktop-search">{searchForm(false)}</div>
           <nav className="kh-header-actions" aria-label="Account and cart">
             <ThemeToggle />
@@ -175,7 +176,7 @@ const Header = () => {
               {accountOpen && (
                 <div className="kh-account-popover">
                   <strong>{isLoggedIn ? (user?.displayName || "Your account") : "Welcome to Khareedo"}</strong>
-                  <span>{isLoggedIn ? "Your shopping demo account" : "Sign in to keep track of orders"}</span>
+                  <span>{isLoggedIn ? "Your account" : "Explore your account"}</span>
                   {isLoggedIn ? (
                     <>
                       <Link href="/order">Your orders <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"/></Link>
@@ -243,7 +244,7 @@ const Header = () => {
         <div className="kh-mobile-overlay" role="presentation" onMouseDown={e => {if (e.target === e.currentTarget) setMobileOpen(false);}}>
           <aside ref={drawerRef} tabIndex={-1} className="kh-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation">
             <div className="kh-mobile-drawer-head">
-              <strong>Discover Khareedo</strong>
+              <strong>Shop Khareedo</strong>
               <button className="kh-icon-button" type="button" aria-label="Close menu" onClick={() => setMobileOpen(false)}><i className="fa-solid fa-xmark" aria-hidden="true"/></button>
             </div>
             <div className="kh-mobile-drawer-body">
