@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "@/lib/toast";
 import InnerBanner from "@/common/InnerBanner";
@@ -17,6 +18,7 @@ const Cart = () => {
   const userDetails = { firstName: "Guest preview", lastName: "", email: "Not connected", address: "Not connected" };
   const [copyCartItems, setCopyCartItems] = useState<CartItem[]>([]);
   const [pageNo, setPageNo] = useState(1);
+  const [ready, setReady] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -26,6 +28,7 @@ const Cart = () => {
   useEffect(() => {
     const refresh = () => setCopyCartItems(readGuestCart());
     refresh();
+    setReady(true);
     window.addEventListener("storage", refresh);
     window.addEventListener("khareedo:cart-updated", refresh);
     return () => {
@@ -65,6 +68,8 @@ const Cart = () => {
   const itemsPerPage = 3;
   const TotalPages = Math.ceil(copyCartItems.length / itemsPerPage);
 
+  if (!ready) return <div className="kh-empty" role="status"><p>Loading your shopping bag…</p></div>;
+
   // --- EMPTY STATE UI ---
   if (copyCartItems.length === 0) {
     return (
@@ -72,16 +77,15 @@ const Cart = () => {
         <div className="bg-orange-50 dark:bg-gray-800 p-8 rounded-full mb-6 animate-pulse">
           <i className="fa fa-shopping-basket text-6xl text-brandOrange opacity-50"></i>
         </div>
-        <h2 className="text-3xl font-bold mb-2">Your cart is empty</h2>
+        <h1 className="text-3xl font-bold mb-2">Your bag is empty</h1>
         <p className="text-gray-500 dark:text-gray-400 mb-8 max-w-md">
-          Looks like you haven't added anything to your cart yet. Explore our
-          products to find something you like!
+          Add a product from the catalogue to try the shopping bag.
         </p>
         <Link
-          className="bg-brandOrange text-white px-8 py-3 rounded-full hover:bg-orange-600 hover:shadow-lg transition transform hover:-translate-y-1 font-semibold"
+          className="kh-pill kh-pill-primary"
           href="/"
         >
-          Start Shopping
+          Browse products
         </Link>
       </div>
     );
@@ -102,9 +106,9 @@ const Cart = () => {
             {!isCheckOut ? (
               <div className="space-y-6">
                 <div className="flex justify-between items-end mb-4">
-                  <h1 className="text-2xl font-bold text-gray-800 dark:text-white">
+                  <h2 className="text-2xl font-bold text-gray-800 dark:text-white">
                     Cart Items <span className="text-sm font-normal text-gray-500 ml-2">({copyCartItems.length} items)</span>
-                  </h1>
+                  </h2>
                 </div>
 
                 {copyCartItems
@@ -116,7 +120,7 @@ const Cart = () => {
                     >
                       {/* Image */}
                       <div className="w-full sm:w-32 h-32 flex-shrink-0 bg-gray-100 rounded-xl overflow-hidden relative">
-                        <img
+                        <Image width={128} height={128} sizes="128px"
                           src={item.thumbnail}
                           alt={item.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -139,7 +143,7 @@ const Cart = () => {
                           <button
                             onClick={() => deleteCartItem(item.tempid || item.id)}
                             className="hidden sm:block text-gray-400 hover:text-brandOrange transition p-2"
-                            title="Remove Item"
+                            title="Remove Item" aria-label={`Remove ${item.title}`}
                           >
                             <i className="fa fa-trash-alt text-lg"></i>
                           </button>
@@ -150,7 +154,7 @@ const Cart = () => {
                           <div className="flex items-center bg-gray-50 dark:bg-gray-700 rounded-lg p-1 border dark:border-gray-600">
                             <button
                               className="w-8 h-8 flex items-center justify-center rounded-md bg-white dark:bg-gray-600 shadow-sm text-gray-600 dark:text-white hover:bg-gray-100 disabled:opacity-50 transition"
-                              onClick={() => updateCartItemQuantity(item.tempid || item.id, item.quantity - 1)}
+                              aria-label={`Decrease quantity of ${item.title}`} onClick={() => updateCartItemQuantity(item.tempid || item.id, item.quantity - 1)}
                               disabled={item.quantity <= 1}
                             >
                               -
@@ -160,7 +164,7 @@ const Cart = () => {
                             </span>
                             <button
                               className="w-8 h-8 flex items-center justify-center rounded-md bg-white dark:bg-gray-600 shadow-sm text-gray-600 dark:text-white hover:bg-gray-100 disabled:opacity-50 transition"
-                              onClick={() => updateCartItemQuantity(item.id || item.tempid, item.quantity + 1)}
+                              aria-label={`Increase quantity of ${item.title}`} onClick={() => updateCartItemQuantity(item.tempid || item.id, item.quantity + 1)}
                               disabled={item.quantity >= 5}
                             >
                               +
@@ -252,7 +256,7 @@ const Cart = () => {
                       onClick={() => {
                         router.push("/payment");
                       }}
-                      className="flex-1 px-6 py-3 bg-brandOrange text-white rounded-xl font-bold hover:bg-[#be80f4] hover:shadow-lg transition shadow-orange-200"
+                      className="flex-1 px-6 py-3 bg-brandOrange text-white rounded-xl font-bold hover:opacity-90 hover:shadow-lg transition shadow-orange-200"
                     >
                       Preview Payment
                     </button>
