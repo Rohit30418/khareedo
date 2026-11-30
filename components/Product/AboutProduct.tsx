@@ -1,7 +1,6 @@
 "use client";
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, type ReactNode } from 'react';
 import { toast } from '@/lib/toast';
-import Relateditem from '@/components/Product/Relateditem';
 import { addGuestCartItem } from '@/lib/guest-cart';
 import type { Product } from '@/types/product';
 import Heading from '@/common/Heading';
@@ -24,7 +23,7 @@ const TabButton = ({ active, label, onClick }: { active: boolean; label: string;
   </button>
 );
 
-const AboutProduct = ({ product: data }: { product: Product }) => {
+const AboutProduct = ({ product: data, children }: { product: Product; children: ReactNode }) => {
   const [selectedImage, setSelectedImage] = useState<string>(data.thumbnail);
   const [activeTab, setActiveTab] = useState('desc');
   const [qty, setQty] = useState(1);
@@ -225,7 +224,7 @@ const AboutProduct = ({ product: data }: { product: Product }) => {
           <div className="mt-16 md:mt-24 pt-8 md:pt-12 border-t border-gray-200 dark:border-neutral-800">
             <Heading title="Similar Products" />
             <div className="mt-8 md:mt-10">
-              <Relateditem category={data?.category} />
+              {children}
             </div>
           </div>
           
