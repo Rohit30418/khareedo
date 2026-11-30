@@ -1,33 +1,21 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import type { ProductList } from "@/types/product";
+import type { Product } from "@/types/product";
 import ProductCard from "./ProductCard";
-import Cardloader from "./Cardloader";
 import InnerBanner from "../../common/InnerBanner";
-import { useFetchApi } from "../../services/useFetchApi";
 import { displayPrice, filterAndSort, pageNumbers, prettyCategory } from "../../utils/catalog";
 
 const PAGE_SIZE = 9;
 const formatINR = (value: number) => "₹" + Math.round(value).toLocaleString("en-IN");
 
-const ProductCategory = ({ Category }: { Category: string }) => {
-  const { data, isLoading, isError, refetch } = useFetchApi<ProductList>("products/category/" + encodeURIComponent(Category || ""));
-  const products = useMemo(() => data?.products || [], [data]);
+const ProductCategory = ({ Category, products }: { Category: string; products: Product[] }) => {
   const priceCeiling = useMemo(() => Math.max(1, ...products.map(displayPrice)), [products]);
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const [minRating, setMinRating] = useState(0);
   const [sort, setSort] = useState("featured");
   const [page, setPage] = useState(1);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
-
-  useEffect(() => {
-    setMaxPrice(null);
-    setMinRating(0);
-    setSort("featured");
-    setPage(1);
-    setMobileFilterOpen(false);
-  }, [Category]);
 
   useEffect(() => {
     if (!mobileFilterOpen) return;
@@ -99,7 +87,7 @@ const ProductCategory = ({ Category }: { Category: string }) => {
           <div>
             <p className="kh-kicker">THE COLLECTION / {prettyCategory(Category)}</p>
             <h2>Find something <em>worth keeping.</em></h2>
-            <p>{isLoading ? "Preparing this collection…" : `${filtered.length} ${filtered.length === 1 ? "product" : "products"} in this collection`}</p>
+            <p>{`${filtered.length} ${filtered.length === 1 ? "product" : "products"} in this collection`}</p>
           </div>
           <div className="kh-listing-tools">
             <button type="button" className="kh-pill kh-pill-outline kh-mobile-filter-button" onClick={() => setMobileFilterOpen(true)}>
@@ -141,18 +129,7 @@ const ProductCategory = ({ Category }: { Category: string }) => {
                 <button type="button" onClick={resetFilters} className="kh-reset-link">Clear all</button>
               </div>
             )}
-            {isLoading ? (
-              <div className="kh-product-grid" aria-label="Loading collection">
-                {Array.from({length:6},(_,i)=><Cardloader key={i}/>)}
-              </div>
-            ) : isError ? (
-              <div className="kh-listing-empty" role="alert">
-                <i className="fa-solid fa-wifi" aria-hidden="true"/>
-                <h3>We couldn't load this collection.</h3>
-                <p>Please check your connection and try again.</p>
-                <button className="kh-pill kh-pill-primary" type="button" onClick={() => refetch()}>Try again</button>
-              </div>
-            ) : visible.length ? (
+            {visible.length ? (
               <>
                 <div className="kh-catalog-count">Showing {((currentPage - 1) * PAGE_SIZE) + 1}–{Math.min(currentPage * PAGE_SIZE, filtered.length)} of {filtered.length}</div>
                 <div className="kh-product-grid">
@@ -169,7 +146,7 @@ const ProductCategory = ({ Category }: { Category: string }) => {
               </div>
             )}
 
-            {!isLoading && !isError && filtered.length > PAGE_SIZE && (
+            {filtered.length > PAGE_SIZE && (
               <nav className="kh-pagination" aria-label="Product pages">
                 <button type="button" onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 1} aria-label="Previous page">
                   <i className="fa-solid fa-arrow-left" aria-hidden="true"/>
