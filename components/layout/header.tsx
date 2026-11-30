@@ -207,9 +207,6 @@ const Header = () => {
               <div
                 className="kh-category-menu"
                 key={group.main}
-                onMouseEnter={() => setActiveGroup(group.main)}
-                onMouseLeave={() => setActiveGroup(current => current === group.main ? null : current)}
-                onFocus={() => setActiveGroup(group.main)}
                 onBlur={event => {
                   // Allow keyboard users to tab from the trigger into the menu.
                   if (!event.currentTarget.contains(event.relatedTarget)) {
@@ -240,6 +237,7 @@ const Header = () => {
             <Link className="kh-department-orders" href="/order">Orders <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"/></Link>
           </div>
         </nav>
+        <div className="kh-mobile-search-entry container mx-auto px-5"><Link href="/search"><i className="fa-solid fa-magnifying-glass" aria-hidden="true"/> Search products <span aria-hidden="true">↗</span></Link></div>
       </header>
       {mobileOpen && (
         <div className="kh-mobile-overlay" role="presentation" onMouseDown={e => {if (e.target === e.currentTarget) setMobileOpen(false);}}>
