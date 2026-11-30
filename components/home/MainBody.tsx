@@ -1,11 +1,8 @@
-"use client";
 import React from "react";
 import Link from "next/link";
-import { useFetchApi } from "@/services/useFetchApi";
 import ProductCard from "@/components/Product/ProductCard";
-import Cardloader from "@/components/Product/Cardloader";
 import { slugify } from "@/features/Slugify";
-import type { ProductList } from "@/types/product";
+import type { Product } from "@/types/product";
 import { displayPrice } from "@/utils/catalog";
 
 const collections = [
@@ -15,9 +12,7 @@ const collections = [
   { name:"Your daily ritual", slug:"beauty", eyebrow:"BEAUTY", icon:"fa-sparkles", variant:"beauty", copy:"Create a moment just for you." }
 ];
 
-const MainBody = () => {
-  const {data, isLoading, isError, refetch} = useFetchApi<ProductList>("products/category/mobile-accessories/?limit=8");
-  const products = data?.products || [];
+const MainBody = ({ products }: { products: Product[] }) => {
   const heroProduct = products[0];
   const heroProductLink = heroProduct ?
     `/${slugify(heroProduct.category)}/${slugify(heroProduct.title)}/${btoa(String(heroProduct.id)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "")}` : "/productCategory/mobile-accessories";
@@ -53,15 +48,7 @@ const MainBody = () => {
               <h2 id="kh-featured-title">Good finds. <em>No distractions.</em></h2></div>
             <Link href="/productCategory/mobile-accessories" className="kh-text-action">Shop the full collection <i className="fa-solid fa-arrow-right" aria-hidden="true"/></Link>
           </div>
-          {isLoading ? (
-            <div className="kh-product-grid" aria-label="Loading featured products">{Array.from({length:8},(_,i)=><Cardloader key={i}/>)}</div>
-          ) : isError ? (
-            <div className="kh-listing-empty" role="alert">
-              <i className="fa-solid fa-wifi" aria-hidden="true"/>
-              <h3>Products aren't loading</h3><p>Please check your connection.</p>
-              <button type="button" className="kh-pill kh-pill-primary" onClick={() => refetch()}>Retry</button>
-            </div>
-          ) : products.length ? (
+          {products.length ? (
             <div className="kh-product-grid">{products.map(product=><ProductCard key={product.id} item={product}/>)}</div>
           ) : <p className="kh-description">No featured items are available. Explore another category.</p>}
         </div>
