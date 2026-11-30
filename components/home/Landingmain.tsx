@@ -1,20 +1,18 @@
 "use client";
 import React, { useState } from "react";
 import Link from "next/link";
-import { useFetchApi } from "@/services/useFetchApi";
 import { slugify } from "@/features/Slugify";
 import { displayPrice } from "@/utils/catalog";
 import MainBody from "./MainBody";
-import type { Product, ProductList } from "@/types/product";
+import type { Product } from "@/types/product";
 
 // Keep the original 3D control visible; restore its viewer after the React 19 compatibility check.
 const productPath = (product: Product | null) =>
   product ? `/${slugify(product.category)}/${slugify(product.title)}/${btoa(String(product.id)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "")}`
     : "/productCategory/mobile-accessories";
 
-export const LandingMain = () => {
-  const { data } = useFetchApi<ProductList>("products/category/mobile-accessories/?limit=5");
-  const featured = data?.products || [];
+export const LandingMain = ({ products }: { products: Product[] }) => {
+  const featured = products.slice(0, 5);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const product = featured.length ? featured[selectedIndex % featured.length] : null;
   const imageSource = product?.images?.[0] || product?.thumbnail || "/images/headphone.png";
@@ -88,7 +86,7 @@ export const LandingMain = () => {
         </div>
       </section>
 
-      <MainBody />
+      <MainBody products={products} />
 
 
     </div>
