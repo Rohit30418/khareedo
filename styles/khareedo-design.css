@@ -320,3 +320,18 @@ input::placeholder {color:var(--kh-muted)}
  .kh-collection-banner img {height:120px}
  .kh-card-image .kh-icon-button {min-width:40px;min-height:40px}
 }
+
+/* Shared utility colors, including explicit dark-mode variants, are semantic. */
+:root[data-theme="dark"] .kh-page :is([class*="dark:text-gray-300"],[class*="dark:text-gray-400"]) {color:var(--kh-muted)}
+.kh-page .kh-cart-row,.kh-page .kh-cart-summary {background:var(--kh-paper);border-color:var(--kh-line);box-shadow:none}
+.kh-order-empty h2 {font-size:22px}
+.kh-order-empty p {color:var(--kh-muted);max-width:52ch}
+.kh-empty-icon,.kh-confirmation-icon,.kh-order-empty-symbol {color:var(--kh-accent);font-size:24px}
+.kh-confirmation-card {background:var(--kh-paper);border-color:var(--kh-line)}
+.kh-card-info a {min-width:0}
+.kh-product-actions .kh-icon-button[aria-pressed=true] {color:var(--kh-accent)}
+.kh-product-detail .kh-gallery {background:var(--kh-photo);border-color:var(--kh-line)}
+.kh-page .kh-product-grid {min-width:0}
+.kh-product-detail .kh-detail-panel .bg-red-500 {background:var(--kh-accent-bg)}
+.kh-page .kh-cart-summary .bg-brandOrange {background:var(--kh-button)}
+.kh-page .kh-cart-summary .bg-brandOrange:hover {background:var(--kh-accent-bg)}
