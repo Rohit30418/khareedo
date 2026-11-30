@@ -1,5 +1,5 @@
 "use client";
-import {useEffect, useState} from "react"
+import {useState} from "react"
 import type { Product } from "@/types/product";
 import ProductCard from "./ProductCard";
 
@@ -11,9 +11,6 @@ const [page,setPage]=useState(1);
 
 const totalPages = Math.ceil(products.length / 6);
 
-    useEffect(() => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }, [page]);
 
     return <>
       <div className='grid  gap-5 grid-cols-2 lg:grid-cols-3'>
