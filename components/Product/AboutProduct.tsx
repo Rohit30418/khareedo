@@ -9,7 +9,7 @@ import Heading from '@/common/Heading';
 import InnerBanner from '@/common/InnerBanner';
 
 const TabButton = ({ active, label, onClick }: { active: boolean; label: string; onClick: () => void }) => (
-  <button
+  <button type="button" aria-pressed={active}
     onClick={onClick}
     // INCREASED FONT: text-base (16px) on mobile, text-lg (18px) on desktop
     className={`pb-3 text-base md:text-lg font-semibold transition-all relative flex-1 sm:flex-none text-center sm:text-left ${
@@ -48,7 +48,7 @@ const AboutProduct = ({ product: data, children }: { product: Product; children:
 
   return (
     <>
-      <InnerBanner title={data?.title} />
+      <InnerBanner title={data.title} headingLevel={2} />
 
       <div className="kh-product-detail kh-page bg-white dark:bg-neutral-950 min-h-screen text-gray-800 dark:text-gray-200 pb-20">
         <div className="container mx-auto px-4 lg:px-8 py-8 md:py-12">
@@ -78,7 +78,7 @@ const AboutProduct = ({ product: data, children }: { product: Product; children:
                    {data.images.map((img, i) => (
                      <button 
                        key={i}
-                       onClick={() => setSelectedImage(img)}
+                       type="button" aria-label={`Show product image ${i + 1}`} aria-pressed={selectedImage === img} onClick={() => setSelectedImage(img)}
                        className={`snap-start flex-shrink-0 w-20 h-20 md:w-24 md:h-24 rounded-xl border-2 overflow-hidden transition-all duration-200 ${
                          selectedImage === img 
                            ? 'border-brandOrange ring-2 ring-brandOrange/20' 
@@ -108,7 +108,7 @@ const AboutProduct = ({ product: data, children }: { product: Product; children:
                        ))}
                     </div>
                     {/* Increased text size for review count */}
-                    <span className="text-gray-500 dark:text-gray-400 text-sm font-medium">({data?.reviews?.length} Reviews)</span>
+                    <span className="text-gray-500 dark:text-gray-400 text-sm font-medium">({data?.reviews?.length ?? 0} demo reviews)</span>
                   </div>
                   
                   {/* Title: Text-2xl on mobile, 4xl on desktop */}
@@ -137,14 +137,14 @@ const AboutProduct = ({ product: data, children }: { product: Product; children:
                 <div className="flex flex-col sm:flex-row gap-4">
                    {/* Qty Selector */}
                    <div className="flex items-center bg-gray-100 dark:bg-neutral-900 rounded-xl px-2 md:px-4 h-14 w-full sm:w-auto border border-gray-200 dark:border-neutral-800">
-                      <button onClick={() => setQty(q => Math.max(1, q - 1))} className="text-gray-500 hover:text-brandOrange px-3 py-2 text-lg"><i className="fa-solid fa-minus"></i></button>
+                      <button type="button" aria-label="Decrease quantity" disabled={qty <= 1} onClick={() => setQty(q => Math.max(1, q - 1))} className="text-gray-500 hover:text-brandOrange px-3 py-2 text-lg"><i className="fa-solid fa-minus"></i></button>
                       <span className="flex-1 text-center font-bold text-xl w-12">{qty}</span>
-                      <button onClick={() => setQty(q => Math.min(5, q + 1))} className="text-gray-500 hover:text-brandOrange px-3 py-2 text-lg"><i className="fa-solid fa-plus"></i></button>
+                      <button type="button" aria-label="Increase quantity" disabled={qty >= 5} onClick={() => setQty(q => Math.min(5, q + 1))} className="text-gray-500 hover:text-brandOrange px-3 py-2 text-lg"><i className="fa-solid fa-plus"></i></button>
                    </div>
 
                    <WishlistButton product={data} />
                    {/* Add To Cart */}
-                   <button type="button" onClick={addToCart} className="flex-1 bg-brandOrange py-4 hover:bg-[#be80f4] text-white font-bold text-lg h-14 rounded-xl shadow-lg shadow-brandOrange/25 transition-all transform active:scale-[0.98] flex items-center justify-center gap-2">
+                   <button type="button" onClick={addToCart} className="flex-1 bg-brandOrange py-4 hover:opacity-90 text-white font-bold text-lg h-14 rounded-xl  transition-all transform active:scale-[0.98] flex items-center justify-center gap-2">
                      <i className="fa-solid fa-cart-shopping"></i>
                      Add to Cart
                    </button>
@@ -158,7 +158,7 @@ const AboutProduct = ({ product: data, children }: { product: Product; children:
                   <div className="flex gap-4 sm:gap-8 border-b border-gray-200 dark:border-neutral-800 mb-6 overflow-x-auto">
                     <TabButton label="Description" active={activeTab === 'desc'} onClick={() => setActiveTab('desc')} />
                     <TabButton label="Specifications" active={activeTab === 'specs'} onClick={() => setActiveTab('specs')} />
-                    <TabButton label="Reviews" active={activeTab === 'reviews'} onClick={() => setActiveTab('reviews')} />
+                    <TabButton label="Demo reviews" active={activeTab === 'reviews'} onClick={() => setActiveTab('reviews')} />
                   </div>
 
                   <div className="min-h-[200px]">
@@ -199,7 +199,7 @@ const AboutProduct = ({ product: data, children }: { product: Product; children:
                            <div key={i} className="bg-gray-50 dark:bg-neutral-900 p-4 rounded-xl border border-gray-100 dark:border-neutral-800">
                               <div className="flex justify-between items-start mb-2">
                                  <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 flex items-center justify-center font-bold text-sm">
+                                    <div className="w-10 h-10 rounded-full bg-orange-100 dark:bg-neutral-800 text-brandOrange flex items-center justify-center font-bold text-sm">
                                       {review.reviewerName.charAt(0)}
                                     </div>
                                     <span className="font-semibold text-base text-gray-900 dark:text-white">{review.reviewerName}</span>
@@ -211,7 +211,7 @@ const AboutProduct = ({ product: data, children }: { product: Product; children:
                                  </div>
                               </div>
                               <p className="text-gray-700 dark:text-gray-300 text-base italic leading-relaxed">"{review.comment}"</p>
-                              <span className="text-sm text-gray-400 mt-2 block">{new Date(review.date).toLocaleDateString()}</span>
+                              <span className="text-sm text-gray-400 mt-2 block">{new Date(review.date).toLocaleDateString("en-IN", { timeZone: "UTC" })}</span>
                            </div>
                          ))}
                       </div>
