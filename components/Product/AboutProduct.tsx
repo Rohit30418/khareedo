@@ -12,7 +12,7 @@ const TabButton = ({ active, label, onClick }: { active: boolean; label: string;
   <button type="button" aria-pressed={active}
     onClick={onClick}
     // INCREASED FONT: text-base (16px) on mobile, text-lg (18px) on desktop
-    className={`pb-3 text-base md:text-lg font-semibold transition-all relative flex-1 sm:flex-none text-center sm:text-left ${
+    className={`pb-3 text-sm md:text-base font-semibold transition-all relative flex-1 sm:flex-none text-center sm:text-left ${
       active 
         ? 'text-brandOrange' 
         : 'text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white'
@@ -50,11 +50,11 @@ const AboutProduct = ({ product: data, children }: { product: Product; children:
     <>
       <InnerBanner title={data.title} headingLevel={2} />
 
-      <div className="kh-product-detail kh-page bg-white dark:bg-neutral-950 min-h-screen text-gray-800 dark:text-gray-200 pb-20">
-        <div className="container mx-auto px-4 lg:px-8 py-8 md:py-12">
+      <div className="kh-product-detail kh-page bg-white dark:bg-neutral-950 min-h-screen text-gray-800 dark:text-gray-200 pb-10">
+        <div className="container mx-auto px-4 lg:px-8 py-5 md:py-8">
           
           {/* MAIN GRID */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8">
             
             {/* --- LEFT: GALLERY --- */}
             <div className="lg:col-span-7 flex flex-col gap-4 md:gap-6">
@@ -94,7 +94,7 @@ const AboutProduct = ({ product: data, children }: { product: Product; children:
 
             {/* --- RIGHT: PRODUCT INFO (Sticky) --- */}
             <div className="lg:col-span-5 relative">
-              <div className="kh-detail-panel sticky top-24 space-y-6 md:space-y-8">
+              <div className="kh-detail-panel sticky top-24 space-y-4 md:space-y-5">
                 
                 {/* Header */}
                 <div>
@@ -120,7 +120,7 @@ const AboutProduct = ({ product: data, children }: { product: Product; children:
                 {/* Price Block */}
                 <div className="bg-gray-50 dark:bg-neutral-900 p-4 md:p-5 rounded-2xl flex items-center justify-between border border-gray-100 dark:border-neutral-800">
                   <div>
-                    <p className="text-sm md:text-base text-gray-500 dark:text-gray-400 mb-1">Total Price</p>
+                    <p className="text-sm md:text-base text-gray-500 dark:text-gray-400 mb-1">Price</p>
                     <div className="flex items-baseline gap-2">
                       <span className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white">₹{discountPrice}</span>
                       <span className="text-lg md:text-xl text-gray-400 line-through decoration-red-500 decoration-2">₹{originalPrice}</span>
@@ -161,7 +161,7 @@ const AboutProduct = ({ product: data, children }: { product: Product; children:
                     <TabButton label="Demo reviews" active={activeTab === 'reviews'} onClick={() => setActiveTab('reviews')} />
                   </div>
 
-                  <div className="min-h-[200px]">
+                  <div className="min-h-[120px]">
                     {/* Tab 1: Description - Base font size increased */}
                     {activeTab === 'desc' && (
                       <div className="animate-fade-in text-gray-700 dark:text-gray-300 leading-relaxed text-base md:text-lg">
