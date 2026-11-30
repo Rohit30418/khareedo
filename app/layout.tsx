@@ -13,7 +13,7 @@ import Providers from "./providers";
 
 const bodyFont = Inter({ variable: "--kh-body-font", subsets: ["latin"], display: "swap" });
 const headingFont = Lora({ variable: "--kh-heading-font", subsets: ["latin"], display: "swap" });
-const themeScript = `try { var t = localStorage.getItem("khareedo:theme"); document.documentElement.dataset.theme = t === "dark" || t === "light" ? t : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch (_) {}`;
+const themeScript = `try { var t = localStorage.getItem("khareedo:theme"); document.documentElement.dataset.theme = t === "dark" || t === "light" ? t : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); document.documentElement.classList.toggle("dark", document.documentElement.dataset.theme === "dark"); } catch (_) {}`;
 export const metadata: Metadata = {
   title: { default: "Khareedo | Everyday finds", template: "%s | Khareedo" },
   description: "Shop electronics, fashion, home essentials and beauty at Khareedo.",
