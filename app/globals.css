@@ -1,13 +1,11 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 @theme {
-  --color-brandOrange: #6c4ff4;
-  --color-lightBg: #F7F8FC;
-  --color-darkBg: #151526;
-  --color-lightText: #1E293B;
-  --color-darkText: #F1F5F9;
+  --color-brandOrange: #b53d12;
+  --color-lightBg: #f8f6f0;
+  --color-darkBg: #171717;
+  --color-lightText: #171717;
+  --color-darkText: #f8f6f0;
 }
 :root { color-scheme: light; }
-body { background: #fff; color: #171717; font-family: var(--font-geist-sans), Arial, sans-serif; }
-
-@keyframes khHeadingIn { from { transform: translateY(40px); opacity: 0; filter: blur(10px); } to { transform: translateY(0); opacity: 1; filter: blur(0); } }
-@media (prefers-reduced-motion: reduce) { .word { animation: none !important; } }
+:root[data-theme="dark"] { color-scheme: dark; }
