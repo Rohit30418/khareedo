@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import ThemeToggle from "./ThemeToggle";
 import { usePathname, useRouter } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { toast } from "@/lib/toast";
@@ -157,24 +158,13 @@ const Header = () => {
 
   return (
     <div className="kh-header">
-      <div className="kh-contact-bar" aria-label="Example store contact information">
-        <div className="container mx-auto px-5 kh-contact-inner">
-          <div className="kh-contact-left">
-            <span className="kh-contact-demo">DEMO CONTACT</span>
-            <span className="kh-contact-item"><i className="fa-solid fa-phone" aria-hidden="true" /> +91 00000 00000</span>
-            <span className="kh-contact-item kh-contact-email"><i className="fa-regular fa-envelope" aria-hidden="true" /> support@khareedo.example</span>
-          </div>
-          <div className="kh-contact-right">
-            <span className="kh-contact-hours"><i className="fa-regular fa-clock" aria-hidden="true" /> Mon–Sat · 10 AM–6 PM</span>
-            <span className="kh-contact-disclaimer">Sample details, not active support</span>
-          </div>
-        </div>
-      </div>
+      <div className="kh-portfolio-strip">Portfolio store · Browse the demo catalogue <Link href="/about">About this project</Link></div>
       <header className="kh-premium-header" ref={navigationRef}>
         <div className="container mx-auto px-5 kh-header-main">
-          <Link href="/" className="kh-premium-logo" aria-label="Khareedo home"><span className="kh-logo-glyph">k.</span>khareedo<span className="kh-logo-period">.</span></Link>
+          <Link href="/" className="kh-premium-logo" aria-label="Khareedo home">khareedo<span className="kh-logo-period">.</span></Link>
           <div className="kh-desktop-search">{searchForm(false)}</div>
           <nav className="kh-header-actions" aria-label="Account and cart">
+            <ThemeToggle />
             <div className="kh-account-area">
               <button className="kh-icon-button" type="button" aria-label="Account menu" aria-expanded={accountOpen}
                 onClick={() => setAccountOpen(open => !open)}><i className="fa-regular fa-user" aria-hidden="true" /></button>
@@ -279,6 +269,9 @@ const Header = () => {
           </aside>
         </div>
       )}
+      <nav className="kh-mobile-bottom" aria-label="Quick navigation">
+        {([{ href: "/", label: "Home", icon: "fa-house" }, { href: "/products", label: "Shop", icon: "fa-border-all" }, { href: "/wishlist", label: "Saved", icon: "fa-heart" }, { href: "/cart", label: "Bag", icon: "fa-bag-shopping" }]).map(item => <Link href={item.href} key={item.href} aria-current={pathname === item.href || (item.href === "/products" && pathname.startsWith("/productCategory/")) ? "page" : undefined}><i className={"fa-solid " + item.icon} aria-hidden="true" /><span>{item.label}</span></Link>)}
+      </nav>
     </div>
   );
 };
