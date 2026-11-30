@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteUrl } from "@/lib/site-url";
 import type { ReactNode } from "react";
 import { Inter, Manrope } from "next/font/google";
 import "@fortawesome/fontawesome-free/css/all.min.css";
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
   title: { default: "Khareedo | Everyday finds", template: "%s | Khareedo" },
   description: "Browse electronics, home products and beauty in the Khareedo portfolio storefront.",
   applicationName: "Khareedo",
+  metadataBase: siteUrl(),
   openGraph: { type: "website", siteName: "Khareedo", title: "Khareedo — everyday finds", description: "Browse electronics, home products and beauty in a demo storefront." },
 };
 export default function RootLayout({ children }: { children: ReactNode }) {
