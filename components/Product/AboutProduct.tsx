@@ -134,7 +134,7 @@ const AboutProduct = ({ product: data, children }: { product: Product; children:
                 </div>
 
                 {/* Controls (Qty + Actions) */}
-                <div className="flex flex-col sm:flex-row gap-4">
+                <div className="kh-product-actions flex flex-col sm:flex-row gap-4">
                    {/* Qty Selector */}
                    <div className="flex items-center bg-gray-100 dark:bg-neutral-900 rounded-xl px-2 md:px-4 h-14 w-full sm:w-auto border border-gray-200 dark:border-neutral-800">
                       <button type="button" aria-label="Decrease quantity" disabled={qty <= 1} onClick={() => setQty(q => Math.max(1, q - 1))} className="text-gray-500 hover:text-brandOrange px-3 py-2 text-lg"><i className="fa-solid fa-minus"></i></button>
@@ -144,7 +144,7 @@ const AboutProduct = ({ product: data, children }: { product: Product; children:
 
                    <WishlistButton product={data} />
                    {/* Add To Cart */}
-                   <button type="button" onClick={addToCart} className="flex-1 bg-brandOrange py-4 hover:opacity-90 text-white font-bold text-lg h-14 rounded-xl  transition-all transform active:scale-[0.98] flex items-center justify-center gap-2">
+                   <button type="button" onClick={addToCart} className="kh-add-bag flex-1 bg-brandOrange py-4 hover:opacity-90 text-white font-bold text-lg h-14 rounded-xl  transition-all transform active:scale-[0.98] flex items-center justify-center gap-2">
                      <i className="fa-solid fa-cart-shopping"></i>
                      Add to Cart
                    </button>
