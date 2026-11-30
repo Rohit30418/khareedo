@@ -1,7 +1,10 @@
+import { Suspense } from "react";
+import Relateditem from "@/components/Product/Relateditem";
+import Cardloader from "@/components/Product/Cardloader";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AboutProduct from "@/components/Product/AboutProduct";
-import { decodeProductId, getProduct } from "@/services/catalog.server";
+import { decodeProductId, getProduct, getCategory } from "@/services/catalog.server";
 
 type Props = { params: Promise<{ category: string; slug: string; encId: string }> };
 
@@ -17,11 +20,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+async function RelatedProducts({ category, id }: { category: string; id: number }) {
+  const data = await getCategory(category);
+  const products = (data?.products ?? []).filter(item => item.id !== id);
+  return products.length ? <Relateditem products={products} /> : <p>No similar products found.</p>;
+}
+
 export default async function ProductPage({ params }: Props) {
   const { encId } = await params;
   const id = decodeProductId(encId);
   if (id === null) notFound();
   const product = await getProduct(id);
   if (!product) notFound();
-  return <AboutProduct key={encId} product={product} />;
+  return <AboutProduct key={encId} product={product}>
+    <Suspense fallback={<div className="grid gap-5 grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading similar products">{Array.from({ length: 6 }, (_, index) => <Cardloader key={index} />)}</div>}>
+      <RelatedProducts category={product.category} id={product.id} />
+    </Suspense>
+  </AboutProduct>;
 }
