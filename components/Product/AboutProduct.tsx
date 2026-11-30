@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState, type ReactNode } from 'react';
+import Image from 'next/image';
 import { toast } from '@/lib/toast';
 import { addGuestCartItem } from '@/lib/guest-cart';
 import type { Product } from '@/types/product';
@@ -63,7 +64,7 @@ const AboutProduct = ({ product: data, children }: { product: Product; children:
                       {Math.round(data.discountPercentage)}% OFF
                     </div>
                   )}
-                  <img 
+                  <Image width={800} height={600} sizes="(max-width: 1024px) 100vw, 60vw"
                     src={selectedImage || data.thumbnail} 
                     alt={data?.title} 
                     className="w-full h-full object-contain p-4 md:p-8 mix-blend-multiply dark:mix-blend-normal transition-transform duration-500 group-hover:scale-105"
@@ -83,7 +84,7 @@ const AboutProduct = ({ product: data, children }: { product: Product; children:
                            : 'border-transparent bg-gray-100 dark:bg-neutral-900 opacity-60 hover:opacity-100'
                        }`}
                      >
-                       <img src={img} alt="thumb" className="w-full h-full object-cover" />
+                       <Image width={96} height={96} src={img} alt={`Product view ${i + 1}`} className="w-full h-full object-cover" />
                      </button>
                    ))}
                  </div>
