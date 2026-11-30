@@ -30,3 +30,10 @@ export const getCategory = cache(async (category: string): Promise<ProductList |
   if (!res.ok) throw new Error(`Catalogue request failed: ${res.status}`);
   return (await res.json()) as ProductList;
 });
+
+export async function searchProducts(query: string): Promise<ProductList> {
+  const params = new URLSearchParams({ q: query, limit: "0" });
+  const res = await fetch(`${API}/products/search?${params}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Search request failed: ${res.status}`);
+  return (await res.json()) as ProductList;
+}
