@@ -335,3 +335,18 @@ input::placeholder {color:var(--kh-muted)}
 .kh-product-detail .kh-detail-panel .bg-red-500 {background:var(--kh-accent-bg)}
 .kh-page .kh-cart-summary .bg-brandOrange {background:var(--kh-button)}
 .kh-page .kh-cart-summary .bg-brandOrange:hover {background:var(--kh-accent-bg)}
+
+.kh-chat-panel {border-color:var(--kh-line);border-radius:12px}
+.kh-chat-messages {background:var(--kh-paper);color:var(--kh-ink)}
+.kh-chat-intro {background:var(--kh-soft);padding:16px}
+.kh-chat-intro::after {display:none}
+.kh-chat-intro>strong {font-family:var(--kh-heading-font),Georgia,serif;color:var(--kh-ink);font-size:20px}
+.kh-chat-intro>p,.kh-chat-composer>p {color:var(--kh-muted)}
+.kh-chat-prompts button,.kh-chat-composer-row {background:var(--kh-bg);border-color:var(--kh-line);color:var(--kh-ink);border-radius:7px}
+.kh-chat-prompts button:hover {background:var(--kh-soft);border-color:var(--kh-accent)}
+.kh-chat-prompts span,.kh-chat-inline-link,.kh-chat-eyebrow {color:var(--kh-accent)}
+.kh-chat-composer {border-color:var(--kh-line)}
+.kh-chat-composer-row input {color:var(--kh-ink)}
+.kh-chat-composer-row input::placeholder {color:var(--kh-muted)}
+.kh-chat-composer-row button {background:var(--kh-button);color:var(--kh-button-text)}
+.kh-chat-composer-row:focus-within {border-color:var(--kh-accent);box-shadow:none}
