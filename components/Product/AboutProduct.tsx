@@ -1,25 +1,11 @@
 "use client";
 import React, { useEffect, useState } from 'react';
-import { useFetchApi } from '@/services/useFetchApi';
 import { toast } from '@/lib/toast';
 import Relateditem from '@/components/Product/Relateditem';
 import { addGuestCartItem } from '@/lib/guest-cart';
 import type { Product } from '@/types/product';
 import Heading from '@/common/Heading';
 import InnerBanner from '@/common/InnerBanner';
-
-// ------------------
-// HELPERS
-// ------------------
-function decodeId(encoded: string) {
-  if (!encoded) return null;
-  try {
-    const clean = encoded.replace(/-/g, "+").replace(/_/g, "/");
-    return parseInt(atob(clean));
-  } catch (e) {
-    return null;
-  }
-}
 
 const TabButton = ({ active, label, onClick }: { active: boolean; label: string; onClick: () => void }) => (
   <button
@@ -38,44 +24,14 @@ const TabButton = ({ active, label, onClick }: { active: boolean; label: string;
   </button>
 );
 
-const AboutProduct = ({ encId }: { encId: string }) => {
-  const decodedId = decodeId(encId);
-  const { data, isLoading, isError } = useFetchApi<Product>(decodedId ? `products/${decodedId}` : null);
-  
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState('desc'); 
+const AboutProduct = ({ product: data }: { product: Product }) => {
+  const [selectedImage, setSelectedImage] = useState<string>(data.thumbnail);
+  const [activeTab, setActiveTab] = useState('desc');
   const [qty, setQty] = useState(1);
 
   useEffect(() => {
-    if (data?.thumbnail) setSelectedImage(data.thumbnail);
-  }, [data]);
-
-  useEffect(() => {
-    if (data) window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [data]);
-
-  if (!decodedId) return <div className="h-screen flex items-center justify-center text-red-500 font-bold text-xl">Invalid Product Link</div>;
-
-  // --- SKELETON LOADER ---
-  if (isLoading) {
-    return (
-      <>
-        <InnerBanner title="Loading..." />
-        <div className="container mx-auto px-4 py-12 min-h-screen">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-            <div className="bg-gray-200 dark:bg-gray-800 aspect-square rounded-3xl animate-pulse" />
-            <div className="space-y-6">
-              <div className="h-8 bg-gray-200 dark:bg-gray-800 w-3/4 rounded animate-pulse" />
-              <div className="h-4 bg-gray-200 dark:bg-gray-800 w-1/4 rounded animate-pulse" />
-              <div className="h-40 bg-gray-200 dark:bg-gray-800 w-full rounded animate-pulse" />
-            </div>
-          </div>
-        </div>
-      </>
-    );
-  }
-
-  if (isError || !data) return <div className="kh-empty"><h2>Product unavailable</h2><p>Please try another product.</p></div>;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [data.id]);
 
   // Display the same converted/discounted price shown in category and cart screens.
   const originalInr = Math.floor(Number(data?.price || 0) * 85);
