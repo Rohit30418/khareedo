@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import ProductCard from "@/components/Product/ProductCard";
 import { slugify } from "@/features/Slugify";
 import type { Product } from "@/types/product";
@@ -68,7 +69,7 @@ const MainBody = ({ products }: { products: Product[] }) => {
             </div>
             <div className="kh-story-visual">
               <span className="kh-story-orbit" aria-hidden="true"/>
-              <img src={heroProduct?.thumbnail || "/images/headphone.png"} alt={heroProduct?.title || "Featured headphones"} loading="lazy"/>
+              <Image width={500} height={500} sizes="(max-width: 768px) 90vw, 500px" src={heroProduct?.thumbnail || "/images/headphone.png"} alt={heroProduct?.title || "Featured headphones"} loading="lazy"/>
             </div>
           </div>
         </div>
