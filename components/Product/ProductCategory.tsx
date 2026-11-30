@@ -1,6 +1,7 @@
 "use client";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useDialogFocus } from "@/lib/use-dialog-focus";
 import type { Product } from "@/types/product";
 import ProductCard from "./ProductCard";
 import InnerBanner from "../../common/InnerBanner";
@@ -16,6 +17,9 @@ const ProductCategory = ({ Category, products }: { Category: string; products: P
   const [sort, setSort] = useState("featured");
   const [page, setPage] = useState(1);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const filterRef = useRef<HTMLElement>(null);
+  const closeFilter = useCallback(() => setMobileFilterOpen(false), []);
+  useDialogFocus(mobileFilterOpen, filterRef, closeFilter);
 
   useEffect(() => {
     if (!mobileFilterOpen) return;
@@ -75,7 +79,7 @@ const ProductCategory = ({ Category, products }: { Category: string; products: P
         </div>
       </div>
       <div className="kh-filter-note"><i className="fa-regular fa-circle-question" aria-hidden="true"/>
-        <span>Ratings and prices are drawn from the demo product catalogue.</span></div>
+        <span>Ratings and prices are demonstration data.</span></div>
     </>
   );
 
@@ -86,7 +90,7 @@ const ProductCategory = ({ Category, products }: { Category: string; products: P
         <div className="kh-listing-heading" id="kh-catalog-results">
           <div>
             <p className="kh-kicker">THE COLLECTION / {prettyCategory(Category)}</p>
-            <h2>Find something <em>worth keeping.</em></h2>
+            <h2>Browse {prettyCategory(Category)}</h2>
             <p>{`${filtered.length} ${filtered.length === 1 ? "product" : "products"} in this collection`}</p>
           </div>
           <div className="kh-listing-tools">
@@ -115,7 +119,7 @@ const ProductCategory = ({ Category, products }: { Category: string; products: P
             </div>
             <div className="kh-filter-help">
               <i className="fa-solid fa-arrow-up-right-dots" aria-hidden="true"/>
-              <strong>Explore at your pace.</strong>
+              <strong>Compare products</strong>
               <span>Products, cart and payment are part of a demonstration experience.</span>
             </div>
           </aside>
@@ -169,7 +173,7 @@ const ProductCategory = ({ Category, products }: { Category: string; products: P
         <div className="kh-sheet-backdrop" role="presentation" onMouseDown={event => {
           if (event.target === event.currentTarget) setMobileFilterOpen(false);
         }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="kh-filter-sheet-title" className="kh-filter-sheet">
+          <section ref={filterRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="kh-filter-sheet-title" className="kh-filter-sheet">
             <div className="kh-sheet-head"><h2 id="kh-filter-sheet-title">Refine collection</h2>
               <button type="button" aria-label="Close filters" onClick={() => setMobileFilterOpen(false)}><i className="fa-solid fa-xmark" aria-hidden="true"/></button></div>
             <div className="kh-sheet-body">{filterContent}</div>
