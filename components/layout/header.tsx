@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ThemeToggle from "./ThemeToggle";
+import { useDialogFocus } from "@/lib/use-dialog-focus";
 import { usePathname, useRouter } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { toast } from "@/lib/toast";
@@ -37,6 +38,9 @@ const Header = () => {
   const [accountOpen, setAccountOpen] = useState(false);
   const searchRef = useRef<HTMLFormElement>(null);
   const navigationRef = useRef<HTMLElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
+  const closeDrawer = useCallback(() => setMobileOpen(false), []);
+  useDialogFocus(mobileOpen, drawerRef, closeDrawer);
 
   const suggestions = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -217,7 +221,7 @@ const Header = () => {
                   type="button"
                   aria-haspopup="true"
                   aria-expanded={activeGroup === group.main}
-                  onClick={() => setActiveGroup(group.main)}
+                  onClick={() => setActiveGroup(current => current === group.main ? null : group.main)}
                 >
                   {group.main.trim()} <i className="fa-solid fa-chevron-down" aria-hidden="true"/>
                 </button>
@@ -239,7 +243,7 @@ const Header = () => {
       </header>
       {mobileOpen && (
         <div className="kh-mobile-overlay" role="presentation" onMouseDown={e => {if (e.target === e.currentTarget) setMobileOpen(false);}}>
-          <aside className="kh-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation">
+          <aside ref={drawerRef} tabIndex={-1} className="kh-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation">
             <div className="kh-mobile-drawer-head">
               <strong>Discover Khareedo</strong>
               <button className="kh-icon-button" type="button" aria-label="Close menu" onClick={() => setMobileOpen(false)}><i className="fa-solid fa-xmark" aria-hidden="true"/></button>
