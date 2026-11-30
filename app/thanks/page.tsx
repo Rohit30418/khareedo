@@ -7,11 +7,9 @@ const Thanks = () => (
     <section className="kh-confirmation-card" aria-labelledby="kh-thanks-title">
       <div className="kh-confirmation-icon" aria-hidden="true"><i className="fa-solid fa-check" /></div>
       <p className="kh-kicker">CHECKOUT DEMONSTRATION</p>
-      <h1 id="kh-thanks-title">Order confirmation preview.</h1>
+      <h1 id="kh-thanks-title">Checkout preview complete</h1>
       <p>
-        Thank you for trying Khareedo. This is a portfolio e-commerce demonstration;
-        no real card payment, delivery, or confirmation email is guaranteed.
-        No order has been recorded in this frontend preview.
+        No order was placed and no payment was processed.
       </p>
       <div className="flex flex-wrap gap-3 justify-center">
         <Link className="kh-pill kh-pill-primary" href="/order">View orders ↗</Link>
