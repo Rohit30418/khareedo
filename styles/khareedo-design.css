@@ -216,3 +216,17 @@ button:disabled {opacity:.55;cursor:not-allowed}
 .kh-password-field input {flex:1}
 .kh-password-field button {min-height:44px;padding:8px 12px;border:1px solid var(--kh-line);border-radius:8px}
 @media(max-width:767px) {.kh-account-layout {grid-template-columns:1fr;gap:12px}}
+
+.kh-mobile-search-entry {display:none}
+@media(max-width:1000px) {
+ .kh-mobile-search-entry {display:block;padding-bottom:10px}
+ .kh-mobile-search-entry a {display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;background:var(--kh-bg);color:var(--kh-muted);border:1px solid var(--kh-line);border-radius:8px}
+ .kh-mobile-search-entry a span {margin-left:auto}
+}
+@media(max-width:767px) {
+ .kh-product-actions {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .kh-product-actions .kh-add-bag {grid-column:1/-1;width:100%}
+}
+.kh-card-loader,.card-loader {background:var(--kh-paper);border-radius:10px;box-shadow:none;border:1px solid var(--kh-line)}
+.kh-product-detail .kh-detail-panel .bg-red-500 {background:#b53d12}
+.kh-mobile-bottom a {text-decoration:none}
