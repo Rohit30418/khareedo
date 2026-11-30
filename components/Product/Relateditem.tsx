@@ -1,28 +1,20 @@
 "use client";
-import {useEffect, useState} from "react"
-import { useFetchApi } from "../../services/useFetchApi";
-import type { ProductList } from "@/types/product";
+import {useState} from "react"
+import type { Product } from "@/types/product";
 import ProductCard from "./ProductCard";
 
 
-const Relateditem=({category}: { category: string })=>{
+const Relateditem=({products}: { products: Product[] })=>{
 
 const [page,setPage]=useState(1);
 
 
-const { data: response } = useFetchApi<ProductList>(`products/category/${category}`);
+const totalPages = Math.ceil(products.length / 6);
 
-  const totalPages = response?.products
-  ? Math.ceil(response.products.length / 6)
-  : 0;
-
-    useEffect(() => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }, [page]);
 
     return <>
       <div className='grid  gap-5 grid-cols-2 lg:grid-cols-3'>
-          {response?.products?.slice(page*6-6,page*6)?.map((item) => (
+          {products.slice(page*6-6,page*6)?.map((item) => (
             <ProductCard key={item.id} item={item} />
           ))}
         </div>

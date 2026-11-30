@@ -1,25 +1,12 @@
 "use client";
-import React, { useEffect, useState } from 'react';
-import { useFetchApi } from '@/services/useFetchApi';
+import React, { useEffect, useState, type ReactNode } from 'react';
+import Image from 'next/image';
+import WishlistButton from './WishlistButton';
 import { toast } from '@/lib/toast';
-import Relateditem from '@/components/Product/Relateditem';
 import { addGuestCartItem } from '@/lib/guest-cart';
 import type { Product } from '@/types/product';
 import Heading from '@/common/Heading';
 import InnerBanner from '@/common/InnerBanner';
-
-// ------------------
-// HELPERS
-// ------------------
-function decodeId(encoded: string) {
-  if (!encoded) return null;
-  try {
-    const clean = encoded.replace(/-/g, "+").replace(/_/g, "/");
-    return parseInt(atob(clean));
-  } catch (e) {
-    return null;
-  }
-}
 
 const TabButton = ({ active, label, onClick }: { active: boolean; label: string; onClick: () => void }) => (
   <button
@@ -38,44 +25,14 @@ const TabButton = ({ active, label, onClick }: { active: boolean; label: string;
   </button>
 );
 
-const AboutProduct = ({ encId }: { encId: string }) => {
-  const decodedId = decodeId(encId);
-  const { data, isLoading, isError } = useFetchApi<Product>(decodedId ? `products/${decodedId}` : null);
-  
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState('desc'); 
+const AboutProduct = ({ product: data, children }: { product: Product; children: ReactNode }) => {
+  const [selectedImage, setSelectedImage] = useState<string>(data.thumbnail);
+  const [activeTab, setActiveTab] = useState('desc');
   const [qty, setQty] = useState(1);
 
   useEffect(() => {
-    if (data?.thumbnail) setSelectedImage(data.thumbnail);
-  }, [data]);
-
-  useEffect(() => {
-    if (data) window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [data]);
-
-  if (!decodedId) return <div className="h-screen flex items-center justify-center text-red-500 font-bold text-xl">Invalid Product Link</div>;
-
-  // --- SKELETON LOADER ---
-  if (isLoading) {
-    return (
-      <>
-        <InnerBanner title="Loading..." />
-        <div className="container mx-auto px-4 py-12 min-h-screen">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-            <div className="bg-gray-200 dark:bg-gray-800 aspect-square rounded-3xl animate-pulse" />
-            <div className="space-y-6">
-              <div className="h-8 bg-gray-200 dark:bg-gray-800 w-3/4 rounded animate-pulse" />
-              <div className="h-4 bg-gray-200 dark:bg-gray-800 w-1/4 rounded animate-pulse" />
-              <div className="h-40 bg-gray-200 dark:bg-gray-800 w-full rounded animate-pulse" />
-            </div>
-          </div>
-        </div>
-      </>
-    );
-  }
-
-  if (isError || !data) return <div className="kh-empty"><h2>Product unavailable</h2><p>Please try another product.</p></div>;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [data.id]);
 
   // Display the same converted/discounted price shown in category and cart screens.
   const originalInr = Math.floor(Number(data?.price || 0) * 85);
@@ -108,7 +65,7 @@ const AboutProduct = ({ encId }: { encId: string }) => {
                       {Math.round(data.discountPercentage)}% OFF
                     </div>
                   )}
-                  <img 
+                  <Image width={800} height={600} sizes="(max-width: 1024px) 100vw, 60vw"
                     src={selectedImage || data.thumbnail} 
                     alt={data?.title} 
                     className="w-full h-full object-contain p-4 md:p-8 mix-blend-multiply dark:mix-blend-normal transition-transform duration-500 group-hover:scale-105"
@@ -128,7 +85,7 @@ const AboutProduct = ({ encId }: { encId: string }) => {
                            : 'border-transparent bg-gray-100 dark:bg-neutral-900 opacity-60 hover:opacity-100'
                        }`}
                      >
-                       <img src={img} alt="thumb" className="w-full h-full object-cover" />
+                       <Image width={96} height={96} src={img} alt={`Product view ${i + 1}`} className="w-full h-full object-cover" />
                      </button>
                    ))}
                  </div>
@@ -185,6 +142,7 @@ const AboutProduct = ({ encId }: { encId: string }) => {
                       <button onClick={() => setQty(q => Math.min(5, q + 1))} className="text-gray-500 hover:text-brandOrange px-3 py-2 text-lg"><i className="fa-solid fa-plus"></i></button>
                    </div>
 
+                   <WishlistButton product={data} />
                    {/* Add To Cart */}
                    <button type="button" onClick={addToCart} className="flex-1 bg-brandOrange py-4 hover:bg-[#be80f4] text-white font-bold text-lg h-14 rounded-xl shadow-lg shadow-brandOrange/25 transition-all transform active:scale-[0.98] flex items-center justify-center gap-2">
                      <i className="fa-solid fa-cart-shopping"></i>
@@ -269,7 +227,7 @@ const AboutProduct = ({ encId }: { encId: string }) => {
           <div className="mt-16 md:mt-24 pt-8 md:pt-12 border-t border-gray-200 dark:border-neutral-800">
             <Heading title="Similar Products" />
             <div className="mt-8 md:mt-10">
-              <Relateditem category={data?.category} />
+              {children}
             </div>
           </div>
           

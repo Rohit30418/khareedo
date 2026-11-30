@@ -21,6 +21,7 @@ const categories = [...new Set(Menu.flatMap(group => group.sub))];
 
 const Header = () => {
   const dispatch = useAppDispatch();
+  const wishlistCount = useAppSelector(state => state.wishlist.length);
   const router = useRouter();
   const pathname = usePathname();
   const user = useAppSelector(state => state?.user?.userData);
@@ -104,15 +105,12 @@ const Header = () => {
 
   const search = (event:React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const match = suggestions[0];
-    if (match) {
-      router.push("/productCategory/" + encodeURIComponent(match));
-      setQuery("");
-      setSearchActive(false);
-      setMobileOpen(false);
-    } else if (query.trim()) {
-      toast.info("No matching category. Try another search.");
-    }
+    const term = query.trim().slice(0, 100);
+    if (!term) return;
+    router.push("/search?q=" + encodeURIComponent(term));
+    setQuery("");
+    setSearchActive(false);
+    setMobileOpen(false);
   };
 
   const logout = () => {
@@ -134,15 +132,15 @@ const Header = () => {
       <input
         type="search"
         autoComplete="off"
-        aria-label="Search product categories"
+        aria-label="Search products"
         aria-expanded={Boolean(searchActive && suggestions.length)}
         aria-controls={compact ? "kh-mobile-suggest" : "kh-desktop-suggest"}
-        placeholder="Search collections, accessories, tech..."
+        placeholder="Search products or collections..."
         value={query}
         onFocus={() => setSearchActive(true)}
         onChange={event => { setQuery(event.target.value); setSearchActive(true); }}
       />
-      <button type="submit" aria-label="Search categories"><i className="fa-solid fa-arrow-right" aria-hidden="true" /></button>
+      <button type="submit" aria-label="Search products"><i className="fa-solid fa-arrow-right" aria-hidden="true" /></button>
       {searchActive && query.trim() && (
         <div className="kh-suggest" id={compact ? "kh-mobile-suggest" : "kh-desktop-suggest"}>
           <div className="kh-suggest-title">Matching categories</div>
@@ -151,7 +149,7 @@ const Header = () => {
               onClick={() => { setQuery(""); setMobileOpen(false); setSearchActive(false); }}>
               <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />{formatCategory(item)}
             </Link>
-          )) : <p>No matching categories found.</p>}
+          )) : <p>Press Enter to search products.</p>}
         </div>
       )}
     </form>
@@ -198,6 +196,7 @@ const Header = () => {
                 </div>
               )}
             </div>
+            <Link href="/wishlist" className="kh-icon-button" aria-label={`Wishlist with ${wishlistCount} items`}><i className="fa-regular fa-heart" aria-hidden="true"/><span>{wishlistCount}</span></Link>
             <Link href="/cart" className="kh-icon-button kh-cart-icon" aria-label={`Shopping bag with ${cartCount} items`}>
               <i className="fa-solid fa-bag-shopping" aria-hidden="true" />
               {cartCount > 0 && <span className="kh-bag-count">{cartCount > 99 ? "99+" : cartCount}</span>}
@@ -273,6 +272,7 @@ const Header = () => {
               ))}
             </div>
             <div className="kh-mobile-drawer-foot">
+              <Link href="/wishlist" onClick={() => setMobileOpen(false)}>Wishlist ({wishlistCount})</Link>
               <Link href="/cart" onClick={() => setMobileOpen(false)}><i className="fa-solid fa-bag-shopping" aria-hidden="true"/> Bag ({cartCount})</Link>
               {isLoggedIn ? <button type="button" onClick={logout}>Sign out</button> : <Link href="/login" onClick={() => setMobileOpen(false)}>Sign in</Link>}
             </div>

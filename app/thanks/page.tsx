@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import React from "react";
 import Link from "next/link";
 
@@ -20,3 +21,4 @@ const Thanks = () => (
   </div>
 );
 export default Thanks;
+export const metadata: Metadata = { title: "Confirmation preview", robots: { index: false, follow: false } };

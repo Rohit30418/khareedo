@@ -1,20 +1,18 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { useFetchApi } from "@/services/useFetchApi";
+import Image from "next/image";
 import { slugify } from "@/features/Slugify";
 import { displayPrice } from "@/utils/catalog";
-import MainBody from "./MainBody";
-import type { Product, ProductList } from "@/types/product";
+import type { Product } from "@/types/product";
 
 // Keep the original 3D control visible; restore its viewer after the React 19 compatibility check.
 const productPath = (product: Product | null) =>
   product ? `/${slugify(product.category)}/${slugify(product.title)}/${btoa(String(product.id)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "")}`
     : "/productCategory/mobile-accessories";
 
-export const LandingMain = () => {
-  const { data } = useFetchApi<ProductList>("products/category/mobile-accessories/?limit=5");
-  const featured = data?.products || [];
+export const LandingMain = ({ products, children }: { products: Product[]; children: ReactNode }) => {
+  const featured = products.slice(0, 5);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const product = featured.length ? featured[selectedIndex % featured.length] : null;
   const imageSource = product?.images?.[0] || product?.thumbnail || "/images/headphone.png";
@@ -61,7 +59,7 @@ export const LandingMain = () => {
               </div>
               <div className="kh-wow-stage-tag"><span className="kh-wow-live-dot"/> THE EDIT / 01</div>
               <div className="kh-wow-object-wrap" key={product?.id || "fallback"}>
-                <img src={imageSource} alt={product?.title || "Featured headphones"} width={570} height={570} fetchPriority="high" decoding="async" className="kh-wow-image"/>
+                <Image src={imageSource} alt={product?.title || "Featured headphones"} width={570} height={570} sizes="(max-width: 768px) 90vw, 570px" fetchPriority="high" className="kh-wow-image"/>
               </div>
               <div className="kh-wow-floating-note" aria-hidden="true"><i className="fa-solid fa-star"/> GOOD DESIGN / GOOD FINDS</div>
               <div className="kh-wow-product-bar">
@@ -88,7 +86,7 @@ export const LandingMain = () => {
         </div>
       </section>
 
-      <MainBody />
+      {children}
 
 
     </div>

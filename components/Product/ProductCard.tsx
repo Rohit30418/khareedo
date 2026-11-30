@@ -1,6 +1,7 @@
 "use client";
 import React, { useMemo } from "react";
 import Link from "next/link";
+import WishlistButton from "./WishlistButton";
 import { toast } from "@/lib/toast";
 import { Starrate } from "../../ui/Starrate";
 import LazyImg from "../../common/LazyImg";
@@ -30,6 +31,7 @@ const ProductCard = ({ item }: { item: Product }) => {
   return (
     <article className="kh-card group flex flex-col">
       <div className="kh-card-image relative overflow-hidden">
+        <div className="absolute top-3 right-3 z-10"><WishlistButton product={item} /></div>
         {Number(item.discountPercentage) > 0 && (
           <span className="kh-card-discount absolute top-3 left-3 z-10 font-bold px-2.5 py-1">
             {Math.round(item.discountPercentage)}% off
