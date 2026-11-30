@@ -1,9 +1,8 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { slugify } from "@/features/Slugify";
 import { displayPrice } from "@/utils/catalog";
-import MainBody from "./MainBody";
 import type { Product } from "@/types/product";
 
 // Keep the original 3D control visible; restore its viewer after the React 19 compatibility check.
@@ -11,7 +10,7 @@ const productPath = (product: Product | null) =>
   product ? `/${slugify(product.category)}/${slugify(product.title)}/${btoa(String(product.id)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "")}`
     : "/productCategory/mobile-accessories";
 
-export const LandingMain = ({ products }: { products: Product[] }) => {
+export const LandingMain = ({ products, children }: { products: Product[]; children: ReactNode }) => {
   const featured = products.slice(0, 5);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const product = featured.length ? featured[selectedIndex % featured.length] : null;
@@ -86,7 +85,7 @@ export const LandingMain = ({ products }: { products: Product[] }) => {
         </div>
       </section>
 
-      <MainBody products={products} />
+      {children}
 
 
     </div>
