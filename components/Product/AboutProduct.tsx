@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState, type ReactNode } from 'react';
 import Image from 'next/image';
+import WishlistButton from './WishlistButton';
 import { toast } from '@/lib/toast';
 import { addGuestCartItem } from '@/lib/guest-cart';
 import type { Product } from '@/types/product';
@@ -141,6 +142,7 @@ const AboutProduct = ({ product: data, children }: { product: Product; children:
                       <button onClick={() => setQty(q => Math.min(5, q + 1))} className="text-gray-500 hover:text-brandOrange px-3 py-2 text-lg"><i className="fa-solid fa-plus"></i></button>
                    </div>
 
+                   <WishlistButton product={data} />
                    {/* Add To Cart */}
                    <button type="button" onClick={addToCart} className="flex-1 bg-brandOrange py-4 hover:bg-[#be80f4] text-white font-bold text-lg h-14 rounded-xl shadow-lg shadow-brandOrange/25 transition-all transform active:scale-[0.98] flex items-center justify-center gap-2">
                      <i className="fa-solid fa-cart-shopping"></i>
