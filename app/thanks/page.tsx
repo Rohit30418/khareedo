@@ -21,4 +21,4 @@ const Thanks = () => (
   </div>
 );
 export default Thanks;
-export const metadata: Metadata = { title: "Confirmation preview", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Confirmation preview", description: "View the demonstration checkout confirmation.", robots: { index: false, follow: false } };
