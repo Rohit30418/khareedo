@@ -63,12 +63,12 @@ const Avatar = ({ small = false }: { small?: boolean }) => (
 
 import type { Product } from "@/types/product";
 type ChatMessage = { role: "bot" | "user"; content: string };
-const Chatbot = () => {
+const Chatbot = ({ initiallyOpen = false }: { initiallyOpen?: boolean }) => {
   const user = useAppSelector(state => state?.user?.userData);
   const name = user?.displayName || "";
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(initiallyOpen);
   const [teaserVisible, setTeaserVisible] = useState(false);
   const [teaserDismissed, setTeaserDismissed] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>(() => [{ role: "bot", content: welcomeMessage("") }]);
