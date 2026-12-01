@@ -421,3 +421,46 @@ body:has(main .kh-loading-region:not([hidden]):not([style*="display: none"])) .k
 .kh-navigation-progress>span:first-child {position:absolute;top:0;bottom:0;left:0;width:34%;background:var(--kh-accent);border-radius:0 3px 3px 0;transform:translateX(-100%);animation:kh-navigation-sweep 1.1s ease-in-out .12s infinite}
 @keyframes kh-navigation-sweep {0% {transform:translateX(-100%)} 100% {transform:translateX(300%)}}
 @media(prefers-reduced-motion:reduce) {.kh-navigation-progress>span:first-child {animation:none!important;transform:none;width:100%}}
+
+/* Quiet retail motion: stable hero dimensions, opacity-only slide transitions. */
+.kh-hero-carousel {position:relative;isolation:isolate;aspect-ratio:2/1;width:100%;min-height:250px;max-height:350px}
+.kh-hero-slide {position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .6s ease-in-out}
+.kh-hero-slide.is-active {opacity:1;z-index:1}
+.kh-hero-slide-photo {object-fit:contain;object-position:center;padding:clamp(12px,2vw,24px)}
+.kh-hero-image-fallback {display:grid;place-items:center;width:100%;height:100%;padding:16px;color:var(--kh-photo-ink);text-align:center}
+.kh-hero-caption-text {min-width:0;min-height:54px;display:grid;align-content:center;gap:2px}
+.kh-hero-caption-text a strong {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.kh-edit-controls button {display:grid;place-items:center;transition:background .18s ease,color .18s ease,border-color .18s ease;min-width:40px;flex-shrink:0}
+.kh-edit-controls button:hover {background:var(--kh-soft);border-color:var(--kh-accent);color:var(--kh-accent)}
+.kh-edit-controls .kh-hero-pause {font-size:14px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+ .kh-card {transition:border-color .22s ease,box-shadow .22s ease}
+ .kh-card:hover {border-color:var(--kh-control-line);box-shadow:0 5px 18px #0000000b}
+ .kh-edit-collection {transition:color .2s ease}
+ .kh-edit-collection:hover {color:var(--kh-accent)}
+ .kh-edit-collection-photo,.kh-card-image img {transition:transform .35s ease}
+ .kh-pill,.kh-card-cta button {transition:background .2s ease,color .2s ease,transform .2s ease}
+ .kh-pill:active,.kh-card-cta button:active {transform:scale(.98)}
+}
+/* Progressive enhancement: unsupported browsers retain fully visible content. */
+@supports (animation-timeline: view()) {
+ @media(prefers-reduced-motion:no-preference) {
+  .kh-edit-body :is(.kh-edit-section-head,.kh-edit-collection,.kh-card,.kh-edit-note) {
+   animation:kh-scroll-enter linear both;
+   animation-timeline:view();
+   animation-range:entry 0% entry 30%;
+  }
+  .kh-edit-body :is(.kh-edit-section-head,.kh-edit-collection,.kh-card,.kh-edit-note):focus-within {animation:none}
+ }
+}
+@keyframes kh-scroll-enter {from{opacity:.78;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:640px) {
+ .kh-hero-carousel {min-height:0;max-height:210px}
+ .kh-edit-controls {gap:4px}
+ .kh-edit-controls button {width:36px;min-width:36px;height:40px}
+ .kh-hero-caption-text {min-height:48px}
+}
+@media(prefers-reduced-motion:reduce) {
+ .kh-hero-slide {transition:none!important}
+ .kh-edit-body :is(.kh-edit-section-head,.kh-edit-collection,.kh-card,.kh-edit-note) {animation:none!important;opacity:1;transform:none}
+}
