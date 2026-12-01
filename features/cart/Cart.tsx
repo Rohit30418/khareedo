@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/ui/StoreLink";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "@/lib/toast";
@@ -7,7 +7,7 @@ import InnerBanner from "@/common/InnerBanner";
 import { CartSkeleton } from "@/components/ui/StorefrontSkeleton";
 import { readGuestCart, writeGuestCart } from "@/lib/guest-cart";
 import type { CartItem } from "@/types/cart";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useTransition } from "react";
 
 const getCartPrice = (item: CartItem) => {
   const base = Math.floor(Number(item?.price || 0) * 85);
@@ -21,6 +21,7 @@ const Cart = () => {
   const [pageNo, setPageNo] = useState(1);
   const [ready, setReady] = useState(false);
   const router = useRouter();
+  const [navigationPending, startNavigation] = useTransition();
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -94,6 +95,7 @@ const Cart = () => {
 
   return (
     <div className="kh-cart kh-page bg-shop-bg min-h-screen pb-20">
+      {navigationPending && <span hidden className="kh-navigation-pending" aria-hidden="true"/>}
       <InnerBanner title="Your bag" />
       <div className="container mx-auto max-w-6xl px-5 pt-5">
         <p className="kh-checkout-steps"><strong>01 / Shopping bag</strong><span>→</span><span>02 / Details</span><span>→</span><span>03 / Demo checkout</span></p>
@@ -255,7 +257,7 @@ const Cart = () => {
                     </button>
                     <button
                       onClick={() => {
-                        router.push("/payment");
+                        startNavigation(() => router.push("/payment"));
                       }}
                       className="flex-1 px-6 py-3 bg-shop-action text-shop-on-action rounded-xl font-bold hover:opacity-90 hover:shadow-lg transition "
                     >
