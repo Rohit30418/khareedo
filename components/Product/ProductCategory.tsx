@@ -1,6 +1,6 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/StoreLink";
 import Image from "next/image";
 import { Menu } from "@/utils/menu-data";
 import { useDialogFocus } from "@/lib/use-dialog-focus";
