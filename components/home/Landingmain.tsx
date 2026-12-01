@@ -1,6 +1,6 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/StoreLink";
 import Image from "next/image";
 import { slugify } from "@/features/Slugify";
 import { displayPrice } from "@/utils/catalog";
