@@ -351,3 +351,12 @@ input::placeholder {color:var(--kh-muted)}
 .kh-chat-composer-row input::placeholder {color:var(--kh-muted)}
 .kh-chat-composer-row button {background:var(--kh-button);color:var(--kh-button-text)}
 .kh-chat-composer-row:focus-within {border-color:var(--kh-accent);box-shadow:none}
+
+/* Explicit foreground and surface pairs keep hearts legible in both themes. */
+.kh-wishlist-toggle {background:var(--kh-paper);color:var(--kh-ink);border:1px solid var(--kh-line);flex-shrink:0}
+.kh-wishlist-toggle:hover {background:var(--kh-soft);color:var(--kh-accent)}
+.kh-wishlist-toggle[aria-pressed="true"] {color:var(--kh-accent)}
+.kh-card-image .kh-wishlist-toggle,.kh-page .kh-card-image .kh-wishlist-toggle {background:#fffdfa;color:#1b1917;border:1px solid #e3ded7}
+.kh-card-image .kh-wishlist-toggle[aria-pressed="true"],.kh-page .kh-card-image .kh-wishlist-toggle[aria-pressed="true"] {color:#b43e10}
+.kh-card-image .kh-wishlist-toggle:hover {background:#f1ebe3}
+.kh-wishlist-toggle svg,.kh-header-actions svg,.kh-mobile-bottom svg {display:block;flex-shrink:0}
