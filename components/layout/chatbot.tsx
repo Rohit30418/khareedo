@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
+import Link from "@/components/ui/StoreLink";
 import { displayPrice, prettyCategory } from "@/utils/catalog";
 import { slugify } from "@/features/Slugify";
 import type { Product } from "@/types/product";
