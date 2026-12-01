@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link";
 import ThemeToggle from "./ThemeToggle";
 import BrandLogo from "./BrandLogo";
+import HeartIcon from "@/components/Product/HeartIcon";
 import { useDialogFocus } from "@/lib/use-dialog-focus";
 import { usePathname, useRouter } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -191,7 +192,7 @@ const Header = () => {
                 </div>
               )}
             </div>
-            <Link href="/wishlist" className="kh-icon-button" aria-label={`Wishlist with ${wishlistCount} items`}><i className="fa-regular fa-heart" aria-hidden="true"/><span>{wishlistCount}</span></Link>
+            <Link href="/wishlist" className="kh-icon-button" aria-label={`Wishlist with ${wishlistCount} items`}><HeartIcon /><span>{wishlistCount}</span></Link>
             <Link href="/cart" className="kh-icon-button kh-cart-icon" aria-label={`Shopping bag with ${cartCount} items`}>
               <i className="fa-solid fa-bag-shopping" aria-hidden="true" />
               {cartCount > 0 && <span className="kh-bag-count">{cartCount > 99 ? "99+" : cartCount}</span>}
@@ -273,7 +274,7 @@ const Header = () => {
         </div>
       )}
       <nav className="kh-mobile-bottom" aria-label="Quick navigation">
-        {([{ href: "/", label: "Home", icon: "fa-house" }, { href: "/products", label: "Shop", icon: "fa-border-all" }, { href: "/wishlist", label: "Saved", icon: "fa-heart" }, { href: "/cart", label: "Bag", icon: "fa-bag-shopping" }]).map(item => <Link href={item.href} key={item.href} aria-current={pathname === item.href || (item.href === "/products" && pathname.startsWith("/productCategory/")) ? "page" : undefined}><i className={"fa-solid " + item.icon} aria-hidden="true" /><span>{item.label}</span></Link>)}
+        {([{ href: "/", label: "Home", icon: "fa-house" }, { href: "/products", label: "Shop", icon: "fa-border-all" }, { href: "/wishlist", label: "Saved", icon: "fa-heart" }, { href: "/cart", label: "Bag", icon: "fa-bag-shopping" }]).map(item => <Link href={item.href} key={item.href} aria-current={pathname === item.href || (item.href === "/products" && pathname.startsWith("/productCategory/")) ? "page" : undefined}>{item.icon === "fa-heart" ? <HeartIcon /> : <i className={"fa-solid " + item.icon} aria-hidden="true" />}<span>{item.label}</span></Link>)}
       </nav>
     </div>
   );
