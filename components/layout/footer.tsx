@@ -8,6 +8,6 @@ export default function Footer() {
       <div><h3>Your account</h3><nav className="kh-links" aria-label="Account links"><Link href="/login">Sign in</Link><Link href="/wishlist">Wishlist</Link><Link href="/cart">Shopping bag</Link><Link href="/order">Orders</Link></nav></div>
       <div><h3>Khareedo</h3><nav className="kh-links" aria-label="Information"><Link href="/about">About us</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav></div>
     </div>
-    <div className="kh-footer-bottom"><span>© Khareedo</span><span>Demo catalogue · Orders and payments are not processed.</span></div>
+    <div className="kh-footer-bottom"><span>© Khareedo · Designed and developed by <a className="kh-developer-credit" href="https://rohitpant.in/" target="_blank" rel="noopener noreferrer">Rohit Pant <span aria-hidden="true">↗</span></a></span><span>Demo catalogue · Orders and payments are not processed.</span></div>
   </div></footer>;
 }
