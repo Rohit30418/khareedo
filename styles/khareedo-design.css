@@ -397,3 +397,48 @@ input::placeholder {color:var(--kh-muted)}
 .kh-chat-identity small {color:#ded5cb}
 .kh-chat-messages {scrollbar-color:var(--kh-control-line) transparent}
 @media(max-width:640px) {.kh-toast-stack {bottom:calc(70px + env(safe-area-inset-bottom));left:12px;max-width:calc(100vw - 24px)}}
+
+/* Layout-matched loading states. CSS only; no client JS or artificial delay. */
+:root {--kh-skeleton-base:#e9e3da;--kh-skeleton-glow:#f5f0e9}
+:root[data-theme="dark"] {--kh-skeleton-base:#322e2a;--kh-skeleton-glow:#49423b}
+.kh-skeleton {display:block;position:relative;overflow:hidden;min-width:0;background:var(--kh-skeleton-base);border-radius:6px;pointer-events:none}
+.kh-skeleton::after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--kh-skeleton-glow),transparent);transform:translateX(-100%);animation:kh-skeleton-shimmer 1.65s ease-in-out infinite}
+@keyframes kh-skeleton-shimmer {to {transform:translateX(100%)}}
+.kh-skeleton-card-image {aspect-ratio:5/4;width:100%;border-radius:0}
+.kh-skeleton-card .kh-card-info {gap:8px}
+.kh-skeleton-line {height:14px;width:94%}
+.kh-skeleton-caption {height:11px;width:38%}
+.kh-skeleton-heading {height:28px;width:90%}
+.kh-skeleton-short {width:65%}
+.kh-skeleton-half {width:50%}
+.kh-skeleton-price {width:42%;height:20px}
+.kh-skeleton-button {width:100%;height:42px;border-radius:7px}
+.kh-skeleton-circle {width:40px;height:40px;border-radius:50%}
+.kh-skeleton-stack {display:grid;gap:12px;align-content:start;min-width:0}
+.kh-skeleton-page {padding-block:20px 44px;display:grid;gap:20px;min-height:55vh}
+.kh-skeleton-hero-image {aspect-ratio:2/1;min-height:250px;width:100%;border-radius:0}
+.kh-edit-copy.kh-skeleton-stack {align-content:center;align-items:start}
+.kh-edit-copy.kh-skeleton-stack .kh-skeleton-heading {height:clamp(30px,4vw,55px)}
+.kh-skeleton-category {aspect-ratio:5/4;width:100%;border-radius:8px}
+.kh-skeleton-collection-banner {height:145px;width:100%;border-radius:10px}
+.kh-skeleton-tabs {display:flex;gap:8px;overflow:hidden}
+.kh-skeleton-tabs .kh-skeleton {width:132px;flex-shrink:0}
+.kh-skeleton-sort {height:42px;width:150px}
+.kh-skeleton-detail {display:grid;grid-template-columns:7fr 5fr;gap:32px;min-width:0}
+.kh-skeleton-gallery {aspect-ratio:4/3;width:100%;border-radius:10px}
+.kh-skeleton-thumbnails {display:flex;gap:10px}
+.kh-skeleton-thumb {width:clamp(56px,8vw,96px);aspect-ratio:1}
+.kh-skeleton-cart-layout {display:grid;grid-template-columns:2fr 1fr;gap:24px;align-items:start}
+.kh-skeleton-cart-row {padding:16px;display:grid;grid-template-columns:128px minmax(0,1fr);gap:20px;align-items:center}
+.kh-skeleton-cart-image {width:100%;aspect-ratio:1}
+.kh-skeleton-cart-layout .kh-cart-summary {padding:24px}
+@media(max-width:900px) {.kh-skeleton-detail,.kh-skeleton-cart-layout {grid-template-columns:1fr;gap:20px}}
+@media(max-width:640px) {
+ .kh-skeleton-page {padding-block:16px 28px;gap:16px}
+ .kh-skeleton-card .kh-card-info {gap:6px}
+ .kh-skeleton-card .kh-skeleton-button {height:44px}
+ .kh-skeleton-hero-image {min-height:0}
+ .kh-skeleton-collection-banner {height:120px}
+ .kh-skeleton-cart-row {grid-template-columns:90px minmax(0,1fr);gap:12px;padding:12px}
+}
+@media(prefers-reduced-motion:reduce) {.kh-skeleton::after {animation:none;display:none}}
