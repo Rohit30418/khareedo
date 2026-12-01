@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/StoreLink";
 import Image from "next/image";
 import ProductCard from "@/components/Product/ProductCard";
 import type { Product } from "@/types/product";
