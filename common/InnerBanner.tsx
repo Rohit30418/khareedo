@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/StoreLink";
 
 export default function InnerBanner({ title, headingLevel = 1 }: { title?: string; headingLevel?: 1 | 2 }) {
   return <div className="kh-inner-banner"><div className="container mx-auto">
