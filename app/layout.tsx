@@ -26,6 +26,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
     <body className="min-h-full"><Providers>
       <div className="kh-app-shell">
+        <div className="kh-navigation-progress" role="status" aria-label="Loading page"><span aria-hidden="true"/><span className="sr-only">Loading page</span></div>
         <a className="kh-skip-link" href="#main-content">Skip to main content</a>
         <Header /><main id="main-content" tabIndex={-1}>{children}</main><Footer /><ShoppingGuide />
       </div>
