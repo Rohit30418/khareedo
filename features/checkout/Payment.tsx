@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/StoreLink";
 import { readGuestCart } from "@/lib/guest-cart";
 import { displayPrice } from "@/utils/catalog";
 import { CheckoutSkeleton } from "@/components/ui/StorefrontSkeleton";
