@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import Link from "@/components/ui/StoreLink";
 
 const ErrorPage = () => (
   <div className="kh-empty" aria-labelledby="kh-error-title">
