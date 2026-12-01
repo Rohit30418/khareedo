@@ -20,7 +20,7 @@ export default function MainBody({ products, collectionImages = {} }: { products
       <div className="kh-edit-collections">
         {collections.map((item,index) => <Link href={"/productCategory/" + item.slug} key={item.slug} className="kh-edit-collection">
           <div className="kh-edit-collection-image">
-            {collectionImages[item.slug] ? <Image src={collectionImages[item.slug].thumbnail} alt="" width={400} height={400} sizes="(max-width: 900px) 30vw, 16vw" /> : <span className="kh-edit-collection-number" aria-hidden="true">{String(index+1).padStart(2,"0")}</span>}
+            {collectionImages[item.slug] ? <div className="kh-edit-collection-media"><Image src={collectionImages[item.slug].thumbnail} alt="" fill sizes="(max-width: 900px) 30vw, 16vw" className="kh-edit-collection-photo" /></div> : <span className="kh-edit-collection-number" aria-hidden="true">{String(index+1).padStart(2,"0")}</span>}
           </div>
           <h3>{item.title}</h3><span aria-hidden="true">↗</span>
         </Link>)}
