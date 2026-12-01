@@ -409,3 +409,7 @@ input::placeholder {color:var(--kh-muted)}
  .kh-skeleton-cart-row {grid-template-columns:90px minmax(0,1fr);gap:12px;padding:12px}
 }
 @media(prefers-reduced-motion:reduce) {.kh-skeleton::after {animation:none;display:none}}
+
+.kh-footer-bottom .kh-developer-credit {color:#f6eee4;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#a69a8e}
+.kh-footer-bottom .kh-developer-credit:hover {color:#ffab82;text-decoration-color:currentColor}
+.kh-footer-bottom .kh-developer-credit:focus-visible {outline-color:#ffab82}
