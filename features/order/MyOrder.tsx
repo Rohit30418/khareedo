@@ -5,6 +5,7 @@ import type { CartItem } from "@/types/cart";
 import Link from "next/link";
 import InnerBanner from "../../common/InnerBanner";
 import { displayPrice } from "../../utils/catalog";
+import { ProductGridSkeleton } from "@/components/ui/StorefrontSkeleton";
 
 const formatDate = (date: string) => {
   try {
@@ -15,14 +16,7 @@ const formatDate = (date: string) => {
   }
 };
 
-const OrderSkeleton = () => (
-  <div className="kh-order-grid" aria-label="Loading your orders">
-    {[1,2,3].map(i => <div className="kh-order-card kh-order-skeleton" key={i}>
-      <span className="kh-order-skeleton-img"/>
-      <span className="kh-order-skeleton-lines"><i/><i/><i/></span>
-    </div>)}
-  </div>
-);
+const OrderSkeleton = () => <ProductGridSkeleton count={3} label="Loading your orders" className="kh-order-grid"/>;
 
 const MyOrder = () => {
   const {myOrder:rawOrders = [], ordersLoading, ordersError} = useAppSelector(state => state.user);
