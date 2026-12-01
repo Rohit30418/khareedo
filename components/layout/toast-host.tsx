@@ -16,10 +16,10 @@ export default function ToastHost() {
     window.addEventListener("khareedo:toast", show);
     return () => { window.removeEventListener("khareedo:toast", show); timers.forEach(clearTimeout); };
   }, []);
-  return <div className="fixed bottom-5 left-5 z-[9999] grid gap-2" aria-live="polite">
-    {messages.map(({ id, message, kind }) => <div key={id} className="rounded-lg bg-white border border-gray-200 shadow-lg px-4 py-3 text-sm text-gray-900">
-      <i aria-hidden="true" className={kind === "success" ? "fa-solid fa-circle-check text-green-600 mr-2" : kind === "error" ? "fa-solid fa-circle-exclamation text-red-600 mr-2" : "fa-solid fa-circle-info text-blue-600 mr-2"} />{message}
-      <button type="button" aria-label="Dismiss notification" className="ml-3" onClick={() => setMessages(items => items.filter(item => item.id !== id))}>×</button>
+  return <div className="kh-toast-stack" aria-live="polite">
+    {messages.map(({ id, message, kind }) => <div key={id} className="kh-toast" data-kind={kind}>
+      <i aria-hidden="true" className={kind === "success" ? "fa-solid fa-circle-check kh-toast-status" : kind === "error" ? "fa-solid fa-circle-exclamation kh-toast-status" : "fa-solid fa-circle-info kh-toast-status"} />{message}
+      <button type="button" aria-label="Dismiss notification" className="kh-toast-close" onClick={() => setMessages(items => items.filter(item => item.id !== id))}>×</button>
     </div>)}
   </div>;
 }
