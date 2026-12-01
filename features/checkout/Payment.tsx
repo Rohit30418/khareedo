@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { readGuestCart } from "@/lib/guest-cart";
 import { displayPrice } from "@/utils/catalog";
+import { CheckoutSkeleton } from "@/components/ui/StorefrontSkeleton";
 
 const methods = ["Cash on delivery", "Card", "UPI"];
 export default function Payment() {
@@ -16,7 +17,7 @@ export default function Payment() {
       <Link href="/cart">← Back to shopping bag</Link>
       <h1>Checkout preview</h1>
       <p>This is a demonstration. No payment, delivery or order is processed. No card, UPI or personal details are required.</p>
-      {total === null ? <p role="status">Loading your bag…</p> : total === 0 ? <p>Your bag is empty. <Link href="/products">Browse products</Link>.</p> :
+      {total === null ? <CheckoutSkeleton/> : total === 0 ? <p>Your bag is empty. <Link href="/products">Browse products</Link>.</p> :
       <form onSubmit={e => {e.preventDefault(); if (!method) {setError("Select a payment method to continue."); return;} setError(""); setConfirmed(true);}}>
         <div className="kh-checkout-panel kh-preview-total"><span>Demo total (excludes delivery)</span><strong>₹{total.toLocaleString("en-IN")}</strong></div>
         <fieldset className="kh-preview-methods"><legend>Choose a demonstration payment method</legend>
