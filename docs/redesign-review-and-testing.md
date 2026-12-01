@@ -70,3 +70,9 @@ Observe time, wrong taps, hesitation, ability to recover, visibility of the demo
 ## After launch
 
 If privacy-appropriate analytics are enabled and disclosed, review weekly: visits by device, product discovery and search usage, empty searches, wishlist and bag interactions, errors, Web Vitals and where users abandon the demo flow. Use voluntary feedback from testers or repository issues if enabled; avoid collecting credentials, payment details or unnecessary personal data. Prioritize one observed usability issue per iteration and rerun the relevant tests.
+
+## Dark-mode regression audit
+
+The wishlist and theme switch use SVG icons. Product details, cart, related pagination, notifications, search and form states use paired semantic color tokens. Source-level WCAG contrast calculations passed for 10 text/background pairs (4.5:1 minimum) and one control-border pair (3:1 minimum) in each theme. This is not an automated rendered-page accessibility audit.
+
+Verify both themes at desktop and mobile sizes: toggle and reload; switch routes and open drawers; test wishlist empty/filled, quantity controls, selected filters, active pagination, search, errors, loading, toast messages, checkout and the shopping guide. Check keyboard focus and disabled states. Run Lighthouse/axe on rendered pages in each theme. Do not claim full accessibility or browser verification until these checks pass.
