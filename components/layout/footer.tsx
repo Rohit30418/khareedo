@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/StoreLink";
 import BrandLogo from "./BrandLogo";
 export default function Footer() {
   return <footer className="kh-footer"><div className="container mx-auto px-5">
