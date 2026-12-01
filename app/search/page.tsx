@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import SearchForm from "@/components/ui/SearchForm";
 import { ProductGridSkeleton } from "@/components/ui/StorefrontSkeleton";
 import type { Metadata } from "next";
 import ProductCard from "@/components/Product/ProductCard";
@@ -13,10 +14,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   return <div className="kh-page">
     <InnerBanner title="Search products" />
     <section className="container mx-auto px-5 py-12">
-      <form action="/search" method="get" className="flex flex-wrap items-center gap-3 mb-6">
-        <input name="q" defaultValue={query} maxLength={100} type="search" aria-label="Search products" placeholder="Find a product" className="kh-search-field border rounded-lg p-3 flex-1 min-w-0" />
-        <button className="kh-pill kh-pill-primary" type="submit">Search</button>
-      </form>
+      <SearchForm query={query}/>
       {query ? <Suspense key={query} fallback={<ProductGridSkeleton label="Searching products"/>}><SearchResults query={query}/></Suspense> : <p>Search the demo catalogue by product name.</p>}
     </section>
   </div>;
