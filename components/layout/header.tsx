@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import React, { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import Link from "@/components/ui/StoreLink";
 import ThemeToggle from "./ThemeToggle";
 import BrandLogo from "./BrandLogo";
 import HeartIcon from "@/components/Product/HeartIcon";
@@ -27,6 +27,7 @@ const Header = () => {
   const dispatch = useAppDispatch();
   const wishlistCount = useAppSelector(state => state.wishlist.length);
   const router = useRouter();
+  const [navigationPending, startNavigation] = useTransition();
   const pathname = usePathname();
   const user = useAppSelector(state => state?.user?.userData);
   const isLoggedIn = useAppSelector(state => Boolean(state?.user?.isLoggedIn));
@@ -114,7 +115,7 @@ const Header = () => {
     event.preventDefault();
     const term = query.trim().slice(0, 100);
     if (!term) return;
-    router.push("/search?q=" + encodeURIComponent(term));
+    startNavigation(() => router.push("/search?q=" + encodeURIComponent(term)));
     setQuery("");
     setSearchActive(false);
     setMobileOpen(false);
@@ -127,7 +128,7 @@ const Header = () => {
       setAccountOpen(false);
       setMobileOpen(false);
       toast.success("Signed out successfully");
-      router.push("/");
+      startNavigation(() => router.push("/"));
     } catch {
       toast.error("Could not sign out. Try again.");
     }
@@ -164,6 +165,7 @@ const Header = () => {
 
   return (
     <div className="kh-header">
+      {navigationPending && <span hidden className="kh-navigation-pending" aria-hidden="true"/>}
       <div className="kh-portfolio-strip">Discover electronics, fashion, home &amp; beauty <Link href="/products">Shop the collections →</Link></div>
       <header className="kh-premium-header" ref={navigationRef}>
         <div className="container mx-auto px-5 kh-header-main">
