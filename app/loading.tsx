@@ -1,4 +1,5 @@
-import { ProductGridSkeleton, Skeleton } from "@/components/ui/StorefrontSkeleton";
+import PageLoader from "@/components/ui/PageLoader";
+
 export default function Loading() {
-  return <div className="container mx-auto kh-skeleton-page"><Skeleton className="kh-skeleton-heading kh-skeleton-half"/><ProductGridSkeleton /></div>;
+  return <PageLoader label="Loading page"/>;
 }
