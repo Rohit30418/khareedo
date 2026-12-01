@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Relateditem from "@/components/Product/Relateditem";
-import Cardloader from "@/components/Product/Cardloader";
+import { ProductGridSkeleton } from "@/components/ui/StorefrontSkeleton";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AboutProduct from "@/components/Product/AboutProduct";
@@ -37,7 +37,7 @@ export default async function ProductPage({ params }: Props) {
   const product = await getProduct(id);
   if (!product) notFound();
   return <AboutProduct key={encId} product={product}>
-    <Suspense fallback={<div className="grid gap-5 grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading similar products">{Array.from({ length: 6 }, (_, index) => <Cardloader key={index} />)}</div>}>
+    <Suspense fallback={<ProductGridSkeleton count={6} label="Loading similar products" className="grid gap-5 grid-cols-2 lg:grid-cols-3"/>}>
       <RelatedProducts category={product.category} id={product.id} />
     </Suspense>
   </AboutProduct>;
