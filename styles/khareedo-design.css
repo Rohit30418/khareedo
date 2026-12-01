@@ -87,10 +87,11 @@ input::placeholder {color:var(--kh-muted)}
 .kh-edit-section-head h2,.kh-edit-note h2 {font-size:clamp(23px,2.5vw,30px);font-weight:650}
 .kh-edit-link {font-size:13px;letter-spacing:0}
 .kh-edit-collections {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
-.kh-edit-collection {display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}
-.kh-edit-collection-image {grid-column:1/-1;aspect-ratio:5/4;background:var(--kh-photo);border-radius:8px;display:grid;place-items:center;overflow:hidden}
-.kh-edit-collection-image img {width:100%;height:100%;object-fit:contain;padding:14px;transition:transform .2s}
-.kh-edit-collection:hover img {transform:scale(1.04)}
+.kh-edit-collection {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-width:0}
+.kh-edit-collection-image {position:relative;grid-column:1/-1;width:100%;min-width:0;min-height:0;aspect-ratio:5/4;background:var(--kh-photo);border-radius:8px;display:grid;place-items:center;overflow:hidden}
+.kh-edit-collection-media {position:absolute;inset:12%;min-width:0;min-height:0}
+.kh-edit-collection-photo {object-fit:contain;object-position:center;transition:transform .2s}
+.kh-edit-collection:hover .kh-edit-collection-photo {transform:scale(1.035)}
 .kh-edit-collection h3 {font:600 14px/1.3 var(--kh-body-font),sans-serif;letter-spacing:0}
 .kh-edit-collection-number {font-size:30px;color:#625c55}
 .kh-edit-note {display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;background:var(--kh-soft);border-radius:12px;overflow:hidden;margin:5px 0 32px}
@@ -271,7 +272,7 @@ input::placeholder {color:var(--kh-muted)}
  .kh-edit-link {font-size:11px}
  .kh-edit-collections {gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
  .kh-edit-collection h3 {font-size:12px}
- .kh-edit-collection-image img {padding:8px}
+ .kh-edit-collection-media {inset:9%}
  .kh-product-grid,.kh-listing .kh-product-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .kh-card-info {padding:9px;gap:4px}
  .kh-card h3 {font-size:12px;min-height:2.8em}
