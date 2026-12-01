@@ -23,7 +23,7 @@ const totalPages = Math.ceil(products.length / 6);
           {
            [...Array(totalPages)].map((_,ind)=>(
         
-              <button key={ind} className={`${page-1==ind?"bg-brandOrange":"bg-gray-800"} px-4 py-2 rounded-md text-white`} onClick={()=>{
+              <button key={ind} className={`kh-related-page ${page-1===ind ? "is-current" : ""}`} aria-label={`Related products page ${ind+1}`} aria-current={page-1===ind ? "page" : undefined} onClick={()=>{
                 setPage(ind+1)
               }}>{ind+1}</button>
              
