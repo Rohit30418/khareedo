@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "@/lib/toast";
 import InnerBanner from "@/common/InnerBanner";
+import { CartSkeleton } from "@/components/ui/StorefrontSkeleton";
 import { readGuestCart, writeGuestCart } from "@/lib/guest-cart";
 import type { CartItem } from "@/types/cart";
 import { useState, useEffect } from "react";
@@ -68,13 +69,13 @@ const Cart = () => {
   const itemsPerPage = 3;
   const TotalPages = Math.ceil(copyCartItems.length / itemsPerPage);
 
-  if (!ready) return <div className="kh-empty" role="status"><p>Loading your shopping bag…</p></div>;
+  if (!ready) return <CartSkeleton/>;
 
   // --- EMPTY STATE UI ---
   if (copyCartItems.length === 0) {
     return (
       <div className="kh-empty min-h-[60vh] flex flex-col items-center justify-center text-center px-4 text-shop-ink">
-        <div className="bg-shop-soft p-8 rounded-full mb-6 animate-pulse">
+        <div className="bg-shop-soft p-8 rounded-full mb-6">
           <i className="fa fa-shopping-basket text-6xl text-shop-accent opacity-50"></i>
         </div>
         <h1 className="text-3xl font-bold mb-2">Your bag is empty</h1>
