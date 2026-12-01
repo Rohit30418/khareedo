@@ -41,18 +41,18 @@ const ProductCard = ({ item }: { item: Product }) => {
         </Link>
       </div>
       <div className="kh-card-info flex-1">
-        <p className="text-xs text-gray-500 capitalize">{String(item.category).replace(/-/g, " ")}</p>
+        <p className="text-xs text-shop-muted capitalize">{String(item.category).replace(/-/g, " ")}</p>
         <Link href={productUrl} className="block">
-          <h3 className="text-gray-900 font-bold text-sm sm:text-base line-clamp-2 hover:text-brandOrange transition-colors">{item.title}</h3>
+          <h3 className="text-shop-ink font-bold text-sm sm:text-base line-clamp-2 hover:text-shop-accent transition-colors">{item.title}</h3>
         </Link>
-        <div className="flex items-center gap-1 text-xs text-gray-500">
+        <div className="flex items-center gap-1 text-xs text-shop-muted">
           <span className="kh-rating-star" aria-hidden="true">★</span>
           <span aria-label={`Rating ${Number(item.rating || 0).toFixed(1)} out of 5`}>{Number(item.rating || 0).toFixed(1)}</span>
         </div>
         <div className="flex flex-wrap gap-x-2 items-baseline">
           <strong className="kh-card-price">₹{priceData.discounted.toLocaleString("en-IN")}</strong>
           {priceData.original > priceData.discounted && (
-            <span className="text-xs text-gray-400 line-through">₹{priceData.original.toLocaleString("en-IN")}</span>
+            <span className="text-xs text-shop-muted line-through">₹{priceData.original.toLocaleString("en-IN")}</span>
           )}
         </div>
       </div>
