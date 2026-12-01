@@ -13,7 +13,7 @@ export function LandingMain({ products, children }: { products: Product[]; child
   const [index, setIndex] = useState(0);
   const product = featured[index % (featured.length || 1)];
   const move = (delta: number) => setIndex(i => (i + delta + featured.length) % featured.length);
-  return <div className="kh-home">
+  return <>
     <section className="kh-edit-hero container mx-auto px-5" aria-labelledby="home-title">
       <div className="kh-edit-copy">
         <p className="kh-edit-label">THE TECH EDIT</p>
@@ -37,5 +37,5 @@ export function LandingMain({ products, children }: { products: Product[]; child
       </div>
     </section>
     {children}
-  </div>;
+  </>;
 }
