@@ -1,11 +1,25 @@
 @import "tailwindcss";
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
-@theme {
-  --color-brandOrange: #b53d12;
-  --color-lightBg: #f8f6f0;
-  --color-darkBg: #171717;
-  --color-lightText: #171717;
-  --color-darkText: #f8f6f0;
+@theme inline {
+  --color-brandOrange: var(--kh-accent);
+  --color-lightBg: var(--kh-bg);
+  --color-darkBg: var(--kh-bg);
+  --color-lightText: var(--kh-ink);
+  --color-darkText: var(--kh-ink);
+  --color-shop-bg: var(--kh-bg);
+  --color-shop-paper: var(--kh-paper);
+  --color-shop-ink: var(--kh-ink);
+  --color-shop-muted: var(--kh-muted);
+  --color-shop-line: var(--kh-line);
+  --color-shop-soft: var(--kh-soft);
+  --color-shop-photo: var(--kh-photo);
+  --color-shop-accent: var(--kh-accent);
+  --color-shop-action: var(--kh-button);
+  --color-shop-on-action: var(--kh-button-text);
+  --color-shop-success: var(--kh-success);
+  --color-shop-success-bg: var(--kh-success-bg);
+  --color-shop-danger: var(--kh-danger);
+  --color-shop-danger-bg: var(--kh-danger-bg);
 }
 :root { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
