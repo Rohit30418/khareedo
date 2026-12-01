@@ -1,8 +1,10 @@
+import { LoadingRegion, Skeleton } from "@/components/ui/StorefrontSkeleton";
 export default function LoadingProduct() {
-  return <div className="container mx-auto px-5 py-12" role="status" aria-label="Loading product details">
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 animate-pulse">
-      <div className="aspect-square rounded-3xl bg-shop-soft" />
-      <div className="space-y-6"><div className="h-8 w-3/4 rounded bg-shop-soft" /><div className="h-5 w-1/3 rounded bg-shop-soft" /><div className="h-40 rounded bg-shop-soft" /></div>
+  return <LoadingRegion label="Loading product details" className="container mx-auto kh-skeleton-page">
+    <Skeleton className="kh-skeleton-caption kh-skeleton-half"/>
+    <div className="kh-skeleton-detail">
+      <div className="kh-skeleton-stack"><Skeleton className="kh-skeleton-gallery"/><div className="kh-skeleton-thumbnails">{Array.from({length:4},(_,i)=><Skeleton key={i} className="kh-skeleton-thumb"/>)}</div></div>
+      <div className="kh-skeleton-stack"><Skeleton className="kh-skeleton-caption"/><Skeleton className="kh-skeleton-heading"/><Skeleton className="kh-skeleton-heading kh-skeleton-short"/><Skeleton className="kh-skeleton-price"/><Skeleton className="kh-skeleton-button"/><Skeleton className="kh-skeleton-line"/><Skeleton className="kh-skeleton-line"/><Skeleton className="kh-skeleton-line kh-skeleton-short"/></div>
     </div>
-  </div>;
+  </LoadingRegion>;
 }
