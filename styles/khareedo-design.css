@@ -204,14 +204,6 @@ input::placeholder {color:var(--kh-muted)}
 .kh-links {display:grid;gap:8px;font-size:13px;color:#ded5cb}
 .kh-links a:hover {color:#ffab82}
 .kh-footer-bottom {display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid #4a4038;margin-top:26px;padding-top:15px;font-size:11px;color:#c6bdb2}
-.kh-guide-trigger {position:fixed;bottom:18px;right:18px;z-index:85;background:var(--kh-button);color:var(--kh-button-text);border-radius:7px;padding:10px 14px;min-height:44px}
-.kh-concierge-root {--chat-purple:var(--kh-accent);font-family:var(--kh-body-font),sans-serif}
-.kh-chat-launcher {background:#191715;border-radius:10px}
-.kh-chat-launcher-shine,.kh-chat-launch-ping,.kh-chat-teaser {display:none}
-.kh-chat-panel,.kh-chat-composer {background:var(--kh-paper);color:var(--kh-ink)}
-.kh-chat-top {background:#191715}
-.kh-chat-bubble-bot {background:var(--kh-soft);color:var(--kh-ink)}
-.kh-chat-bubble-user {background:var(--kh-button);color:var(--kh-button-text)}
 .card-loader,.kh-order-skeleton {height:250px;border-radius:9px;border:1px solid var(--kh-line);background:var(--kh-soft)}
 /* Normalize older utility-class surfaces inside the retained shopping components. */
 .kh-page :is(.bg-white,.bg-gray-50,.bg-gray-100,.bg-gray-200,.bg-neutral-100) {background:var(--kh-paper)}
@@ -293,7 +285,6 @@ input::placeholder {color:var(--kh-muted)}
  .kh-footer-main {grid-template-columns:repeat(2,1fr);gap:22px}
  .kh-footer-main>div:first-child {grid-column:1/-1}
  .kh-footer {padding-bottom:80px}
- .kh-guide-trigger,.kh-chat-launch-area {bottom:calc(65px + env(safe-area-inset-bottom))}
  .kh-cart-summary {position:static}
 }
 @media(prefers-reduced-motion:reduce) {* ,*::before,*::after {scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -337,20 +328,6 @@ input::placeholder {color:var(--kh-muted)}
 .kh-page .kh-cart-summary .bg-brandOrange {background:var(--kh-button)}
 .kh-page .kh-cart-summary .bg-brandOrange:hover {background:var(--kh-accent-bg)}
 
-.kh-chat-panel {border-color:var(--kh-line);border-radius:12px}
-.kh-chat-messages {background:var(--kh-paper);color:var(--kh-ink)}
-.kh-chat-intro {background:var(--kh-soft);padding:16px}
-.kh-chat-intro::after {display:none}
-.kh-chat-intro>strong {font-family:var(--kh-heading-font),Georgia,serif;color:var(--kh-ink);font-size:20px}
-.kh-chat-intro>p,.kh-chat-composer>p {color:var(--kh-muted)}
-.kh-chat-prompts button,.kh-chat-composer-row {background:var(--kh-bg);border-color:var(--kh-line);color:var(--kh-ink);border-radius:7px}
-.kh-chat-prompts button:hover {background:var(--kh-soft);border-color:var(--kh-accent)}
-.kh-chat-prompts span,.kh-chat-inline-link,.kh-chat-eyebrow {color:var(--kh-accent)}
-.kh-chat-composer {border-color:var(--kh-line)}
-.kh-chat-composer-row input {color:var(--kh-ink)}
-.kh-chat-composer-row input::placeholder {color:var(--kh-muted)}
-.kh-chat-composer-row button {background:var(--kh-button);color:var(--kh-button-text)}
-.kh-chat-composer-row:focus-within {border-color:var(--kh-accent);box-shadow:none}
 
 /* Explicit foreground and surface pairs keep hearts legible in both themes. */
 .kh-wishlist-toggle {background:var(--kh-paper);color:var(--kh-ink);border:1px solid var(--kh-line);flex-shrink:0}
@@ -386,16 +363,6 @@ input::placeholder {color:var(--kh-muted)}
 .kh-toast[data-kind="success"] .kh-toast-status {color:var(--kh-success)}
 .kh-toast[data-kind="error"] .kh-toast-status {color:var(--kh-danger)}
 .kh-toast-close {margin-inline-start:auto;min-width:32px;min-height:32px;color:var(--kh-muted);font-size:20px}
-.kh-chat-avatar {background:var(--kh-accent-bg);color:var(--kh-accent-text);box-shadow:none}
-.kh-chat-inline-link {background:var(--kh-paper);color:var(--kh-accent);border-color:var(--kh-control-line)}
-.kh-chat-inline-link:hover {background:var(--kh-soft);color:var(--kh-accent)}
-.kh-chat-typing {background:var(--kh-soft)}
-.kh-chat-typing i {background:var(--kh-muted)}
-.kh-chat-launcher {background:var(--kh-button);color:var(--kh-button-text);border-color:var(--kh-control-line)}
-.kh-chat-launch-caption {background:var(--kh-paper);color:var(--kh-muted);border-color:var(--kh-line)}
-.kh-chat-composer-row button:disabled {background:var(--kh-soft);color:var(--kh-muted)}
-.kh-chat-identity small {color:#ded5cb}
-.kh-chat-messages {scrollbar-color:var(--kh-control-line) transparent}
 @media(max-width:640px) {.kh-toast-stack {bottom:calc(70px + env(safe-area-inset-bottom));left:12px;max-width:calc(100vw - 24px)}}
 
 /* Layout-matched loading states. CSS only; no client JS or artificial delay. */
