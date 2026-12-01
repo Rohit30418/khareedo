@@ -5,7 +5,7 @@ export function Skeleton({ className = "" }: { className?: string }) {
 }
 
 export function LoadingRegion({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) {
-  return <div role="status" aria-label={label} className={className}><span className="sr-only">{label}</span><div aria-hidden="true">{children}</div></div>;
+  return <div role="status" aria-label={label} className={`kh-loading-region ${className}`}><span className="sr-only">{label}</span><div aria-hidden="true">{children}</div></div>;
 }
 
 export function ProductCardSkeleton() {
