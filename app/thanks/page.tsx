@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import React from "react";
-import Link from "next/link";
+import Link from "@/components/ui/StoreLink";
 
 const Thanks = () => (
   <div className="kh-confirmation">
