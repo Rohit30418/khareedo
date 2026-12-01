@@ -2,7 +2,7 @@
 import React from "react";
 import { useAppSelector } from "@/store/hooks";
 import type { CartItem } from "@/types/cart";
-import Link from "next/link";
+import Link from "@/components/ui/StoreLink";
 import InnerBanner from "../../common/InnerBanner";
 import { displayPrice } from "../../utils/catalog";
 import { ProductGridSkeleton } from "@/components/ui/StorefrontSkeleton";
