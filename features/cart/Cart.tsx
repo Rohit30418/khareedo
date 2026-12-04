@@ -1,11 +1,13 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/ui/StoreLink";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "@/lib/toast";
 import InnerBanner from "@/common/InnerBanner";
+import { CartSkeleton } from "@/components/ui/StorefrontSkeleton";
 import { readGuestCart, writeGuestCart } from "@/lib/guest-cart";
 import type { CartItem } from "@/types/cart";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useTransition } from "react";
 
 const getCartPrice = (item: CartItem) => {
   const base = Math.floor(Number(item?.price || 0) * 85);
@@ -17,7 +19,9 @@ const Cart = () => {
   const userDetails = { firstName: "Guest preview", lastName: "", email: "Not connected", address: "Not connected" };
   const [copyCartItems, setCopyCartItems] = useState<CartItem[]>([]);
   const [pageNo, setPageNo] = useState(1);
+  const [ready, setReady] = useState(false);
   const router = useRouter();
+  const [navigationPending, startNavigation] = useTransition();
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -26,6 +30,7 @@ const Cart = () => {
   useEffect(() => {
     const refresh = () => setCopyCartItems(readGuestCart());
     refresh();
+    setReady(true);
     window.addEventListener("storage", refresh);
     window.addEventListener("khareedo:cart-updated", refresh);
     return () => {
@@ -65,30 +70,32 @@ const Cart = () => {
   const itemsPerPage = 3;
   const TotalPages = Math.ceil(copyCartItems.length / itemsPerPage);
 
+  if (!ready) return <CartSkeleton/>;
+
   // --- EMPTY STATE UI ---
   if (copyCartItems.length === 0) {
     return (
-      <div className="kh-empty min-h-[60vh] flex flex-col items-center justify-center text-center px-4 dark:text-white">
-        <div className="bg-orange-50 dark:bg-gray-800 p-8 rounded-full mb-6 animate-pulse">
-          <i className="fa fa-shopping-basket text-6xl text-brandOrange opacity-50"></i>
+      <div className="kh-empty min-h-[60vh] flex flex-col items-center justify-center text-center px-4 text-shop-ink">
+        <div className="bg-shop-soft p-8 rounded-full mb-6">
+          <i className="fa fa-shopping-basket text-6xl text-shop-accent opacity-50"></i>
         </div>
-        <h2 className="text-3xl font-bold mb-2">Your cart is empty</h2>
-        <p className="text-gray-500 dark:text-gray-400 mb-8 max-w-md">
-          Looks like you haven't added anything to your cart yet. Explore our
-          products to find something you like!
+        <h1 className="text-3xl font-bold mb-2">Your bag is empty</h1>
+        <p className="text-shop-muted mb-8 max-w-md">
+          Add a product from the catalogue to try the shopping bag.
         </p>
         <Link
-          className="bg-brandOrange text-white px-8 py-3 rounded-full hover:bg-orange-600 hover:shadow-lg transition transform hover:-translate-y-1 font-semibold"
+          className="kh-pill kh-pill-primary"
           href="/"
         >
-          Start Shopping
+          Browse products
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="kh-cart kh-page bg-gray-50 dark:bg-gray-900 min-h-screen pb-20">
+    <div className="kh-cart kh-page bg-shop-bg min-h-screen pb-20">
+      {navigationPending && <span hidden className="kh-navigation-pending" aria-hidden="true"/>}
       <InnerBanner title="Your bag" />
       <div className="container mx-auto max-w-6xl px-5 pt-5">
         <p className="kh-checkout-steps"><strong>01 / Shopping bag</strong><span>→</span><span>02 / Details</span><span>→</span><span>03 / Demo checkout</span></p>
@@ -102,9 +109,9 @@ const Cart = () => {
             {!isCheckOut ? (
               <div className="space-y-6">
                 <div className="flex justify-between items-end mb-4">
-                  <h1 className="text-2xl font-bold text-gray-800 dark:text-white">
-                    Cart Items <span className="text-sm font-normal text-gray-500 ml-2">({copyCartItems.length} items)</span>
-                  </h1>
+                  <h2 className="text-2xl font-bold text-shop-ink">
+                    Cart Items <span className="text-sm font-normal text-shop-muted ml-2">({copyCartItems.length} items)</span>
+                  </h2>
                 </div>
 
                 {copyCartItems
@@ -112,11 +119,11 @@ const Cart = () => {
                   .map((item) => (
                     <div
                       key={item.id || item.tempid}
-                      className="kh-cart-row group bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm hover:shadow-md border border-gray-100 dark:border-gray-700 transition-all duration-300 flex flex-col sm:flex-row items-center gap-6"
+                      className="kh-cart-row group bg-shop-paper rounded-2xl p-4 shadow-sm hover:shadow-md border border-shop-line transition-all duration-300 flex flex-col sm:flex-row items-center gap-6"
                     >
                       {/* Image */}
-                      <div className="w-full sm:w-32 h-32 flex-shrink-0 bg-gray-100 rounded-xl overflow-hidden relative">
-                        <img
+                      <div className="w-full sm:w-32 h-32 flex-shrink-0 bg-shop-photo rounded-xl overflow-hidden relative">
+                        <Image width={128} height={128} sizes="128px"
                           src={item.thumbnail}
                           alt={item.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -127,10 +134,10 @@ const Cart = () => {
                       <div className="flex-1 w-full flex flex-col justify-between">
                         <div className="flex justify-between items-start">
                           <div>
-                            <h3 className="font-bold text-lg text-gray-800 dark:text-white line-clamp-1">
+                            <h3 className="font-bold text-lg text-shop-ink line-clamp-1">
                               {item.title}
                             </h3>
-                            <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">
+                            <p className="text-shop-muted text-sm mt-1">
                               Unit Price: {getCartPrice(item)} ₹
                             </p>
                           </div>
@@ -138,8 +145,8 @@ const Cart = () => {
                           {/* Remove Button (Desktop) */}
                           <button
                             onClick={() => deleteCartItem(item.tempid || item.id)}
-                            className="hidden sm:block text-gray-400 hover:text-brandOrange transition p-2"
-                            title="Remove Item"
+                            className="hidden sm:block text-shop-muted hover:text-shop-accent transition p-2"
+                            title="Remove Item" aria-label={`Remove ${item.title}`}
                           >
                             <i className="fa fa-trash-alt text-lg"></i>
                           </button>
@@ -147,20 +154,20 @@ const Cart = () => {
 
                         <div className="flex justify-between items-end mt-4">
                           {/* Quantity Controls */}
-                          <div className="flex items-center bg-gray-50 dark:bg-gray-700 rounded-lg p-1 border dark:border-gray-600">
+                          <div className="flex items-center bg-shop-soft rounded-lg p-1 border border-shop-line">
                             <button
-                              className="w-8 h-8 flex items-center justify-center rounded-md bg-white dark:bg-gray-600 shadow-sm text-gray-600 dark:text-white hover:bg-gray-100 disabled:opacity-50 transition"
-                              onClick={() => updateCartItemQuantity(item.tempid || item.id, item.quantity - 1)}
+                              className="w-10 h-10 flex items-center justify-center rounded-md bg-shop-paper shadow-sm text-shop-ink hover:bg-shop-soft disabled:opacity-50 transition"
+                              aria-label={`Decrease quantity of ${item.title}`} onClick={() => updateCartItemQuantity(item.tempid || item.id, item.quantity - 1)}
                               disabled={item.quantity <= 1}
                             >
                               -
                             </button>
-                            <span className="w-10 text-center font-semibold text-gray-800 dark:text-white">
+                            <span className="w-10 text-center font-semibold text-shop-ink">
                               {item.quantity}
                             </span>
                             <button
-                              className="w-8 h-8 flex items-center justify-center rounded-md bg-white dark:bg-gray-600 shadow-sm text-gray-600 dark:text-white hover:bg-gray-100 disabled:opacity-50 transition"
-                              onClick={() => updateCartItemQuantity(item.id || item.tempid, item.quantity + 1)}
+                              className="w-10 h-10 flex items-center justify-center rounded-md bg-shop-paper shadow-sm text-shop-ink hover:bg-shop-soft disabled:opacity-50 transition"
+                              aria-label={`Increase quantity of ${item.title}`} onClick={() => updateCartItemQuantity(item.tempid || item.id, item.quantity + 1)}
                               disabled={item.quantity >= 5}
                             >
                               +
@@ -169,12 +176,12 @@ const Cart = () => {
 
                           {/* Price & Remove Mobile */}
                           <div className="text-right">
-                             <p className="font-bold text-xl text-brandOrange">
+                             <p className="font-bold text-xl text-shop-accent">
                               {getCartPrice(item) * Number(item.quantity || 1)} ₹
                             </p>
                             <button
                               onClick={() => deleteCartItem(item.tempid || item.id)}
-                              className="sm:hidden text-xs text-red-500 mt-2 underline"
+                              className="sm:hidden text-xs text-shop-danger mt-2 underline"
                             >
                               Remove
                             </button>
@@ -193,8 +200,8 @@ const Cart = () => {
                         onClick={() => setPageNo(ind + 1)}
                         className={`w-10 h-10 rounded-full font-medium transition-all duration-200 ${
                           pageNo === ind + 1
-                            ? "bg-brandOrange text-white shadow-lg shadow-orange-200"
-                            : "bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 border dark:border-gray-600"
+                            ? "bg-shop-action text-shop-on-action shadow-lg "
+                            : "bg-shop-paper text-shop-muted hover:bg-shop-soft border border-shop-line"
                         }`}
                       >
                         {ind + 1}
@@ -205,10 +212,10 @@ const Cart = () => {
               </div>
             ) : (
               // CHECKOUT DETAILS VIEW
-              <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700 overflow-hidden">
-                <div className="p-6 border-b dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50">
-                  <h2 className="text-2xl font-bold flex items-center gap-3 text-gray-800 dark:text-white">
-                    <span className="w-8 h-8 rounded-full bg-brandOrange text-white flex items-center justify-center text-sm">
+              <div className="bg-shop-paper rounded-2xl shadow-lg border border-shop-line overflow-hidden">
+                <div className="p-6 border-b border-shop-line bg-shop-soft">
+                  <h2 className="text-2xl font-bold flex items-center gap-3 text-shop-ink">
+                    <span className="w-8 h-8 rounded-full bg-shop-action text-shop-on-action flex items-center justify-center text-sm">
                         <i className="fas fa-check"></i>
                     </span>
                     Confirm Details — preview
@@ -218,25 +225,25 @@ const Cart = () => {
                 <div className="p-6 space-y-6">
                   {/* Info Row 1 */}
                   <div className="grid md:grid-cols-2 gap-6">
-                    <div className="p-4 rounded-xl bg-gray-50 dark:bg-gray-700/30 border dark:border-gray-700">
-                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider">Customer</label>
-                        <p className="font-semibold text-lg text-gray-800 dark:text-white mt-1">
+                    <div className="p-4 rounded-xl bg-shop-soft border border-shop-line">
+                        <label className="text-xs font-bold text-shop-muted uppercase tracking-wider">Customer</label>
+                        <p className="font-semibold text-lg text-shop-ink mt-1">
                              {userDetails?.firstName} {userDetails?.lastName}
                         </p>
                     </div>
-                    <div className="p-4 rounded-xl bg-gray-50 dark:bg-gray-700/30 border dark:border-gray-700">
-                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider">Contact Email</label>
-                        <p className="font-semibold text-lg text-gray-800 dark:text-white mt-1 break-all">
+                    <div className="p-4 rounded-xl bg-shop-soft border border-shop-line">
+                        <label className="text-xs font-bold text-shop-muted uppercase tracking-wider">Contact Email</label>
+                        <p className="font-semibold text-lg text-shop-ink mt-1 break-all">
                              {userDetails?.email}
                         </p>
                     </div>
                   </div>
 
                   {/* Info Row 2 */}
-                  <div className="p-4 rounded-xl bg-gray-50 dark:bg-gray-700/30 border dark:border-gray-700">
-                      <label className="text-xs font-bold text-gray-400 uppercase tracking-wider">Shipping Address</label>
-                       <p className="font-semibold text-lg text-gray-800 dark:text-white mt-1 flex items-start gap-2">
-                           <i className="fas fa-map-marker-alt text-brandOrange mt-1"></i>
+                  <div className="p-4 rounded-xl bg-shop-soft border border-shop-line">
+                      <label className="text-xs font-bold text-shop-muted uppercase tracking-wider">Shipping Address</label>
+                       <p className="font-semibold text-lg text-shop-ink mt-1 flex items-start gap-2">
+                           <i className="fas fa-map-marker-alt text-shop-accent mt-1"></i>
                            {userDetails?.address}
                        </p>
                   </div>
@@ -244,15 +251,15 @@ const Cart = () => {
                   <div className="flex gap-4 pt-4">
                     <button
                       onClick={() => setIsCheckOut(false)}
-                      className="flex-1 px-6 py-3 rounded-xl border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-semibold hover:bg-gray-50 dark:hover:bg-gray-700 transition"
+                      className="flex-1 px-6 py-3 rounded-xl border border-shop-line text-shop-ink font-semibold hover:bg-shop-soft transition"
                     >
                       Back to Cart
                     </button>
                     <button
                       onClick={() => {
-                        router.push("/payment");
+                        startNavigation(() => router.push("/payment"));
                       }}
-                      className="flex-1 px-6 py-3 bg-brandOrange text-white rounded-xl font-bold hover:bg-[#be80f4] hover:shadow-lg transition shadow-orange-200"
+                      className="flex-1 px-6 py-3 bg-shop-action text-shop-on-action rounded-xl font-bold hover:opacity-90 hover:shadow-lg transition "
                     >
                       Preview Payment
                     </button>
@@ -264,47 +271,47 @@ const Cart = () => {
 
           {/* RIGHT COLUMN: Order Summary Sticky Card */}
           <div className="lg:w-1/3">
-            <div className="kh-cart-summary sticky top-24 bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 p-6">
-              <h2 className="text-xl font-bold mb-6 text-gray-800 dark:text-white border-b dark:border-gray-700 pb-4">
+            <div className="kh-cart-summary sticky top-24 bg-shop-paper rounded-2xl shadow-xl border border-shop-line p-6">
+              <h2 className="text-xl font-bold mb-6 text-shop-ink border-b border-shop-line pb-4">
                 Order Summary
               </h2>
               
               <div className="space-y-3 mb-6">
-                <div className="flex justify-between text-gray-600 dark:text-gray-400">
+                <div className="flex justify-between text-shop-muted">
                   <span>Subtotal</span>
                   <span>{totalPrice} ₹</span>
                 </div>
-                <div className="flex justify-between text-gray-600 dark:text-gray-400">
+                <div className="flex justify-between text-shop-muted">
                   <span>Shipping (demo)</span>
-                  <span className="text-gray-500 font-medium">Not calculated</span>
+                  <span className="text-shop-muted font-medium">Not calculated</span>
                 </div>
-                 <div className="flex justify-between text-gray-600 dark:text-gray-400">
+                 <div className="flex justify-between text-shop-muted">
                   <span>Tax (demo)</span>
-                  <span className="text-gray-500">Not calculated</span>
+                  <span className="text-shop-muted">Not calculated</span>
                 </div>
               </div>
 
-              <div className="border-t border-dashed dark:border-gray-600 pt-4 mb-8">
+              <div className="border-t border-dashed border-shop-line pt-4 mb-8">
                 <div className="flex justify-between items-center">
-                    <span className="font-bold text-lg text-gray-800 dark:text-white">Items total</span>
-                    <span className="font-extrabold text-2xl text-brandOrange">{totalPrice} ₹</span>
+                    <span className="font-bold text-lg text-shop-ink">Items total</span>
+                    <span className="font-extrabold text-2xl text-shop-accent">{totalPrice} ₹</span>
                 </div>
-                <p className="text-xs text-gray-400 mt-1 text-right">Item total only. No real tax or shipping quote.</p>
+                <p className="text-xs text-shop-muted mt-1 text-right">Item total only. No real tax or shipping quote.</p>
               </div>
 
               {!isCheckOut && (
                 <button
-                  className="w-full bg-brandOrange text-white py-4 rounded-xl font-bold text-lg hover:bg-[#be80f4] hover:shadow-lg  dark:hover:shadow-none transition-all duration-300 active:scale-95 flex items-center justify-center gap-2"
+                  className="w-full bg-shop-action text-shop-on-action py-4 rounded-xl font-bold text-lg hover:opacity-90 hover:shadow-lg  dark:hover:shadow-none transition-all duration-300 active:scale-95 flex items-center justify-center gap-2"
                   onClick={placeOrder}
                 >
                   Checkout <i className="fas fa-arrow-right text-sm"></i>
                 </button>
               )}
               
-              <div className="mt-6 flex items-center justify-center gap-4 text-gray-400 text-2xl">
-                  <i className="fab fa-cc-visa hover:text-blue-900 transition"></i>
-                  <i className="fab fa-cc-mastercard hover:text-red-600 transition"></i>
-                  <i className="fab fa-cc-paypal hover:text-blue-500 transition"></i>
+              <div className="mt-6 flex items-center justify-center gap-4 text-shop-muted text-2xl">
+                  <i className="fab fa-cc-visa hover:text-shop-accent transition"></i>
+                  <i className="fab fa-cc-mastercard hover:text-shop-accent transition"></i>
+                  <i className="fab fa-cc-paypal hover:text-shop-accent transition"></i>
               </div>
             </div>
           </div>

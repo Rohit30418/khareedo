@@ -1,9 +1,11 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useAppSelector } from "@/store/hooks";
-import Link from "next/link";
-
+import Link from "@/components/ui/StoreLink";
+import { displayPrice, prettyCategory } from "@/utils/catalog";
+import { slugify } from "@/features/Slugify";
+import type { Product } from "@/types/product";
+import ChatIcon from "./ChatIcon";
 
 const categoryKeywords = {
   "mobile-accessories": ["headphones", "earbuds", "charger", "charging", "accessories", "earphones", "speaker"],
@@ -21,227 +23,115 @@ const categoryKeywords = {
   motorcycle: ["motorcycle", "bike", "scooter", "helmet"],
 };
 
-const quickChips = [
-  { label: "🎧 Tech picks", text: "Show me headphones and accessories" },
-  { label: "✨ Beauty", text: "Help me explore beauty products" },
-  { label: "🏠 Home finds", text: "I want to explore home decoration" },
-];
-const welcomeMessage = (name: string) => name
-  ? "Hey " + name.split(" ")[0] + "! 👋\nI can help you discover products and browse the collections. What are you looking for?"
-  : "Hey there! 👋\nI'm your shopping guide. Tell me what you're looking for and I'll help you find a collection.";
-const normalized = (value: string) => String(value || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
-const findCategory = (value: string) => {
-  const phrase = " " + normalized(value) + " ";
-  return Object.entries(categoryKeywords).find(([, words]) =>
-    words.some(keyword => phrase.includes(" " + keyword + " "))
-  )?.[0] || null;
-};
-const formatINR = (value: number) => "₹" + Math.floor(Number(value || 0) * 85).toLocaleString("en-IN");
-const plural = (value: Product[]) => value.length === 1 ? "option" : "options";
 
-// Render readable emphasis and known internal category paths as React nodes.
-// Render external responses only as safe React text nodes, never as raw HTML.
-const MessageText = ({ text }: { text: string }) => {
-  const parts = String(text || "").split(/(\/productCategory\/[a-z0-9-]+|\*\*[^*]+\*\*|\n)/gi);
-  return parts.map((part, index) => {
-    if (part === "\n") return <br key={index} />;
-    if (/^\*\*[^*]+\*\*$/.test(part)) return <strong key={index}>{part.slice(2, -2)}</strong>;
-    if (/^\/productCategory\/[a-z0-9-]+$/i.test(part)) {
-      return <Link className="kh-chat-inline-link" key={index} href={part}>
-        Browse this collection <span aria-hidden="true">↗</span>
-      </Link>;
-    }
-    return <React.Fragment key={index}>{part}</React.Fragment>;
-  });
-};
+const quickChips = ["Headphones", "Beauty products", "Home decor"];
+type ChatLink = { label: string; href: string };
+type ChatMessage = { role: "bot" | "user"; content: string; links?: ChatLink[]; products?: Product[] };
 
-const Avatar = ({ small = false }: { small?: boolean }) => (
-  <span className={"kh-chat-avatar" + (small ? " kh-chat-avatar-small" : "")} aria-hidden="true">
-    <i className="fa-solid fa-wand-magic-sparkles" />
-  </span>
-);
+function findCategory(value: string) {
+  const phrase = " " + value.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim() + " ";
+  return Object.entries(categoryKeywords).find(([, words]) => words.some(word => phrase.includes(" " + word + " ")))?.[0];
+}
+function productPath(product: Product) {
+  const id = btoa(String(product.id)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+  return `/${slugify(product.category)}/${slugify(product.title)}/${id}`;
+}
 
-import type { Product } from "@/types/product";
-type ChatMessage = { role: "bot" | "user"; content: string };
-const Chatbot = () => {
-  const user = useAppSelector(state => state?.user?.userData);
-  const name = user?.displayName || "";
+export default function Chatbot({ initiallyOpen = false }: { initiallyOpen?: boolean }) {
   const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  const [isOpen, setIsOpen] = useState(false);
-  const [teaserVisible, setTeaserVisible] = useState(false);
-  const [teaserDismissed, setTeaserDismissed] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>(() => [{ role: "bot", content: welcomeMessage("") }]);
+  const [isOpen, setIsOpen] = useState(initiallyOpen);
+  const [messages, setMessages] = useState<ChatMessage[]>([{ role: "bot", content: "What are you shopping for? I can help you find products and collections." }]);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
-  const aiReady = false;
   const launcherRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const typingRef = useRef(false);
+  const pending = useRef(false);
+  const requestRef = useRef<AbortController | null>(null);
 
-  // The invitation is only a small teaser, never an automatically opened chat.
+  useEffect(() => { setMounted(true); return () => requestRef.current?.abort(); }, []);
   useEffect(() => {
-    const timeout = window.setTimeout(() => {
-      if (!teaserDismissed) setTeaserVisible(true);
-    }, 3500);
-    return () => window.clearTimeout(timeout);
-  }, [teaserDismissed]);
-
-  useEffect(() => {
-    if (!name) return;
-    setMessages(current => current.length === 1
-      ? [{role:"bot",content:welcomeMessage(name)}]
-      : current);
-  }, [name]);
-
-
-  useEffect(() => {
-    if (!isOpen) return;
-    inputRef.current?.focus();
-    const onEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeChat();
+    if (!mounted || !isOpen) return;
+    // Avoid bringing up the mobile keyboard until the shopper taps the input.
+    closeRef.current?.focus({preventScroll:true});
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setIsOpen(false); requestAnimationFrame(() => launcherRef.current?.focus()); }
     };
-    window.addEventListener("keydown", onEscape);
-    return () => window.removeEventListener("keydown", onEscape);
-  }, [isOpen]);
-
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [mounted, isOpen]);
   useEffect(() => {
-    if (!isOpen) return;
-    const scroller = scrollRef.current;
-    if (scroller) scroller.scrollTop = scroller.scrollHeight;
-  }, [messages, isTyping, isOpen]);
+    if (isOpen && scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+  }, [messages, isTyping, isOpen, mounted]);
 
-  const closeChat = () => {
+  function closeChat() {
     setIsOpen(false);
-    window.requestAnimationFrame(() => launcherRef.current?.focus());
-  };
-
-  const openChat = () => {
-    setIsOpen(true);
-    setTeaserDismissed(true);
-    setTeaserVisible(false);
-  };
-
-  const send = async (override?: string) => {
-    const promptText = String(override ?? input).trim();
-    if (!promptText || typingRef.current) return;
-    typingRef.current = true;
-    setMessages(current => [...current, {role:"user",content:promptText}]);
+    requestAnimationFrame(() => launcherRef.current?.focus());
+  }
+  async function send(override?: string) {
+    const query = (override ?? input).trim().slice(0, 500);
+    if (!query || pending.current) return;
+    pending.current = true;
     setInput("");
+    setMessages(items => [...items, {role:"user", content:query}]);
     setIsTyping(true);
-
-    const detectedCategory = findCategory(promptText);
-    let recommended: Product[] = [];
-    if (detectedCategory) {
+    let reply: ChatMessage;
+    const normalized = query.toLowerCase();
+    const category = findCategory(query);
+    const searchHref = "/search?q=" + encodeURIComponent(query);
+    if (/\b(?:cart|shopping bag|basket)\b/.test(normalized)) {
+      reply = {role:"bot",content:"Review items and quantities in your shopping bag.",links:[{label:"Open shopping bag",href:"/cart"}]};
+    } else if (/\b(?:wishlist|saved|favourites|favorites)\b/.test(normalized)) {
+      reply = {role:"bot",content:"Find your saved products here.",links:[{label:"Open wishlist",href:"/wishlist"}]};
+    } else if (/\b(?:order|orders|delivery|shipping|payment|refund|return)\b/.test(normalized) && !category) {
+      reply = {role:"bot",content:"This store is a demonstration. Orders, payments and delivery are not processed.",links:[{label:"View orders",href:"/order"},{label:"Contact information",href:"/contact"}]};
+    } else {
+      const controller = new AbortController();
+      requestRef.current = controller;
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      const url = category ? "https://dummyjson.com/products/category/" + encodeURIComponent(category) + "?limit=3" : "https://dummyjson.com/products/search?" + new URLSearchParams({q:query,limit:"3"});
+      const href = category ? "/productCategory/" + category : searchHref;
       try {
-        const response = await fetch("https://dummyjson.com/products/category/" + encodeURIComponent(detectedCategory) + "?limit=6");
-        if (response.ok) {
-          const payload = await response.json();
-          recommended = Array.isArray(payload.products) ? payload.products : [];
-        }
+        const response = await fetch(url, {signal:controller.signal});
+        if (!response.ok) throw new Error("Catalogue unavailable");
+        const data = await response.json();
+        const products: Product[] = Array.isArray(data.products) ? data.products.slice(0,3) : [];
+        reply = {role:"bot",content:products.length ? (category ? "Explore " + prettyCategory(category).toLowerCase() + ":" : "Matching products:") : "No products found. Try a different product name.",products,links:[{label:category ? "Browse collection" : "View search results",href}]};
       } catch {
-        // Offline browsing guidance remains available.
-      }
+        reply = {role:"bot",content:"Product suggestions are unavailable right now. You can still browse the catalogue.",links:[{label:category ? "Browse collection" : "Search products",href}]};
+      } finally { clearTimeout(timeout); requestRef.current = null; }
     }
-
-    const browsePath = detectedCategory ? "/productCategory/" + detectedCategory : "";
-    const suggestions = recommended.slice(0, 3).map(p => p.title + " (" + formatINR(p.price) + ")").join(", ");
-    const fallback = detectedCategory
-      ? "I found a matching collection for you! " +
-        (suggestions ? "Some " + plural(recommended) + " to explore: " + suggestions + ".\n" : "You can explore the products here:\n") + browsePath
-      : "I can help with tech, fashion, beauty, home and other collections. What type of product are you interested in?";
-
-    const reply = fallback;
-    setMessages(current => [...current, {role:"bot",content:reply}]);
-    typingRef.current = false;
+    setMessages(items => [...items, reply]);
+    pending.current = false;
     setIsTyping(false);
-  };
+  }
 
-  const widget = (
-    <div className="kh-concierge-root">
-      {isOpen && (
-        <section className="kh-chat-panel" role="dialog" aria-modal="false" aria-labelledby="kh-concierge-title">
-          <header className="kh-chat-top">
-            <div className="kh-chat-identity">
-              <Avatar />
-              <span><strong id="kh-concierge-title">Your shopping guide</strong>
-                <small>{aiReady ? "AI-assisted discovery" : "Browse collections with me"}</small>
-              </span>
-            </div>
-            <button type="button" className="kh-chat-close" onClick={closeChat} aria-label="Close shopping chat">
-              <i className="fa-solid fa-xmark" aria-hidden="true"/>
-            </button>
-          </header>
-          <div className="kh-chat-intro">
-            <span className="kh-chat-eyebrow">A LITTLE HELP, ON DEMAND</span>
-            <strong>Good questions.<br/>Great discoveries.</strong>
-            <p>Ask about categories, explore the catalogue or discover product ideas.</p>
+  if (!mounted) return null;
+  return createPortal(<div className="kh-concierge-root">
+    {isOpen ? <section id="kh-shopping-chat" className="kh-chat-panel" role="dialog" aria-modal="false" aria-labelledby="kh-concierge-title">
+      <header className="kh-chat-top">
+        <div className="kh-chat-identity"><span className="kh-chat-avatar"><ChatIcon size={21}/></span><div><strong id="kh-concierge-title">Shopping assistant</strong><small>Product search &amp; shopping help</small></div></div>
+        <button ref={closeRef} type="button" className="kh-chat-close" onClick={closeChat} aria-label="Close shopping assistant"><ChatIcon kind="close" size={20}/></button>
+      </header>
+      <div className="kh-chat-messages" ref={scrollRef} role="log" aria-live="polite" aria-label="Chat messages">
+        {messages.map((message,index) => <div key={index} className={"kh-chat-row" + (message.role === "user" ? " kh-chat-row-user" : "")}>
+          {message.role === "bot" && <span className="kh-chat-avatar kh-chat-avatar-small"><ChatIcon size={16}/></span>}
+          <div className={"kh-chat-bubble " + (message.role === "bot" ? "kh-chat-bubble-bot" : "kh-chat-bubble-user")}>
+            <p>{message.content}</p>
+            {!!message.products?.length && <div className="kh-chat-products">{message.products.map(product => <Link key={product.id} href={productPath(product)} onClick={closeChat}><span>{product.title}</span><strong>₹{displayPrice(product).toLocaleString("en-IN")}</strong><span aria-hidden="true">›</span></Link>)}</div>}
+            {message.links?.map(link => <Link key={link.href} className="kh-chat-inline-link" href={link.href} onClick={closeChat}>{link.label}<span aria-hidden="true">↗</span></Link>)}
           </div>
-          <div className="kh-chat-messages" ref={scrollRef} role="log" aria-live="polite" aria-label="Chat messages">
-            {messages.map((message, index) => (
-              <div className={"kh-chat-row " + (message.role === "user" ? "kh-chat-row-user" : "")} key={index}>
-                {message.role === "bot" && <Avatar small />}
-                <div className={"kh-chat-bubble " + (message.role === "user" ? "kh-chat-bubble-user" : "kh-chat-bubble-bot")}>
-                  <MessageText text={message.content}/>
-                </div>
-              </div>
-            ))}
-            {messages.length < 3 && !isTyping && (
-              <div className="kh-chat-prompts" aria-label="Suggested questions">
-                {quickChips.map(chip => (
-                  <button type="button" key={chip.label} onClick={() => send(chip.text)}>{chip.label} <span aria-hidden="true">↗</span></button>
-                ))}
-              </div>
-            )}
-            {isTyping && (
-              <div className="kh-chat-row">
-                <Avatar small/>
-                <div className="kh-chat-typing" aria-label="Preparing a reply" role="status">
-                  <i/><i/><i/>
-                </div>
-              </div>
-            )}
-          </div>
-          <form className="kh-chat-composer" onSubmit={event => {event.preventDefault();send();}}>
-            <label className="kh-visually-hidden" htmlFor="kh-chat-query">Ask a question about products</label>
-            <div className="kh-chat-composer-row">
-              <input ref={inputRef} id="kh-chat-query" value={input} maxLength={500}
-                onChange={event => setInput(event.target.value)}
-                placeholder="Ask me anything about products…" disabled={isTyping}/>
-              <button type="submit" disabled={!input.trim() || isTyping} aria-label="Send chat message">
-                <i className="fa-solid fa-arrow-up" aria-hidden="true"/>
-              </button>
-            </div>
-            <p>Demo assistant · Local category matching; product results from the demo catalogue.</p>
-          </form>
-        </section>
-      )}
-      {!isOpen && (
-        <div className="kh-chat-launch-area">
-          {teaserVisible && !teaserDismissed && (
-            <div className="kh-chat-teaser" aria-label="Have a question? Click the chat icon to talk now.">
-              <div className="kh-chat-teaser-copy"><strong>Have a question?</strong><span>I'm here. Let's talk ✨</span></div>
-              <button type="button" aria-label="Dismiss chat invitation"
-                onClick={() => {setTeaserVisible(false);setTeaserDismissed(true);}}>
-                <i className="fa-solid fa-xmark" aria-hidden="true"/>
-              </button>
-            </div>
-          )}
-          <button type="button" ref={launcherRef} className="kh-chat-launcher"
-            aria-label="Open shopping guide chat" aria-expanded={false} onClick={openChat}>
-            <span className="kh-chat-launcher-shine" aria-hidden="true"/>
-            <i className="fa-regular fa-comment-dots" aria-hidden="true"/>
-            <span className="kh-chat-launch-ping" aria-hidden="true"/>
-          </button>
-          <span className="kh-chat-launch-caption" aria-hidden="true">ASK US</span>
-        </div>
-      )}
-    </div>
-  );
-
-  // Portal escapes sticky header stacking contexts, transforms and overflow clipping.
-  return mounted ? createPortal(widget, document.body) : null;
-};
-
-export default Chatbot;
+        </div>)}
+        {messages.length === 1 && <div className="kh-chat-prompts" aria-label="Suggested searches">{quickChips.map(chip => <button type="button" key={chip} onClick={() => send(chip)}>{chip}</button>)}</div>}
+        {isTyping && <div className="kh-chat-row"><span className="kh-chat-avatar kh-chat-avatar-small"><ChatIcon size={16}/></span><div className="kh-chat-typing" role="status"><span className="sr-only">Finding products</span><i/><i/><i/></div></div>}
+      </div>
+      <div className="kh-chat-shortcuts" aria-label="Shopping shortcuts"><Link href="/cart" onClick={closeChat}>Shopping bag</Link><Link href="/wishlist" onClick={closeChat}>Wishlist</Link><Link href="/order" onClick={closeChat}>Orders</Link></div>
+      <form className="kh-chat-composer" onSubmit={event => {event.preventDefault();void send();}}>
+        <label className="sr-only" htmlFor="kh-chat-query">Find products</label>
+        <div className="kh-chat-composer-row"><input ref={inputRef} id="kh-chat-query" value={input} maxLength={500} onChange={event=>setInput(event.target.value)} placeholder="Find a product…" autoComplete="off"/><button type="submit" disabled={!input.trim() || isTyping} aria-label="Send message"><ChatIcon kind="send" size={18}/></button></div>
+        <p>Automated catalogue guide</p>
+      </form>
+    </section> : <button type="button" ref={launcherRef} className="kh-chat-launcher kh-guide-trigger" aria-label="Open shopping assistant" aria-haspopup="dialog" onClick={()=>setIsOpen(true)}><ChatIcon/></button>}
+  </div>,document.body);
+}

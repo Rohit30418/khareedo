@@ -39,3 +39,7 @@ See [docs/nextjs-architecture.md](docs/nextjs-architecture.md) for the implement
 - Dynamic metadata, route-specific loading, not-found handling, and Suspense for related products.
 - Responsive Next Image catalogue imagery, server/client composition, typed Redux wishlist, guest cart, and interactive filters.
 - No production backend, payment or authentication. Build and browser verification are still required before merging.
+
+## Premium storefront redesign
+
+See [design review and testing checklist](docs/redesign-review-and-testing.md). The redesign uses ink/ivory/orange tokens, persistent light/dark mode, catalogue-led imagery, responsive shopping screens and trust pages. Production verification and Lighthouse scores are pending. Set `NEXT_PUBLIC_SITE_URL` to the real HTTPS origin for sitemap and indexing; unconfigured previews intentionally block crawling. Checkout and account screens remain non-transactional previews.

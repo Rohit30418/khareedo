@@ -1,9 +1,8 @@
 "use client";
 import React, { useMemo } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/StoreLink";
 import WishlistButton from "./WishlistButton";
 import { toast } from "@/lib/toast";
-import { Starrate } from "../../ui/Starrate";
 import LazyImg from "../../common/LazyImg";
 import { addGuestCartItem } from "@/lib/guest-cart";
 import type { Product } from "@/types/product";
@@ -31,29 +30,29 @@ const ProductCard = ({ item }: { item: Product }) => {
   return (
     <article className="kh-card group flex flex-col">
       <div className="kh-card-image relative overflow-hidden">
-        <div className="absolute top-3 right-3 z-10"><WishlistButton product={item} /></div>
+        <div className="absolute top-2 right-2 z-10"><WishlistButton product={item} /></div>
         {Number(item.discountPercentage) > 0 && (
-          <span className="kh-card-discount absolute top-3 left-3 z-10 font-bold px-2.5 py-1">
+          <span className="kh-card-discount absolute top-2 left-2 z-10 font-bold px-2.5 py-1">
             {Math.round(item.discountPercentage)}% off
           </span>
         )}
-        <Link href={productUrl} className="block h-full p-5 md:p-8" aria-label={`View details for ${item.title}`}>
+        <Link href={productUrl} className="block h-full" aria-label={`View details for ${item.title}`}>
           <LazyImg alt={item.title} src={item.thumbnail} className="w-full h-full object-contain" />
         </Link>
       </div>
-      <div className="kh-card-info p-4 flex-1">
-        <p className="text-xs text-gray-500 capitalize mb-2">{String(item.category).replace(/-/g, " ")}</p>
-        <Link href={productUrl} className="block mb-2">
-          <h3 className="text-gray-900 font-bold text-sm sm:text-base line-clamp-2 hover:text-brandOrange transition-colors">{item.title}</h3>
+      <div className="kh-card-info flex-1">
+        <p className="text-xs text-shop-muted capitalize">{String(item.category).replace(/-/g, " ")}</p>
+        <Link href={productUrl} className="block">
+          <h3 className="text-shop-ink font-bold text-sm sm:text-base line-clamp-2 hover:text-shop-accent transition-colors">{item.title}</h3>
         </Link>
-        <div className="flex items-center gap-2 text-xs text-gray-500 mb-3">
-          <Starrate rating={Math.floor(Number(item.rating || 0))} />
-          <span>{Number(item.rating || 0).toFixed(1)}</span>
+        <div className="flex items-center gap-1 text-xs text-shop-muted">
+          <span className="kh-rating-star" aria-hidden="true">★</span>
+          <span aria-label={`Rating ${Number(item.rating || 0).toFixed(1)} out of 5`}>{Number(item.rating || 0).toFixed(1)}</span>
         </div>
         <div className="flex flex-wrap gap-x-2 items-baseline">
           <strong className="kh-card-price">₹{priceData.discounted.toLocaleString("en-IN")}</strong>
           {priceData.original > priceData.discounted && (
-            <span className="text-xs text-gray-400 line-through">₹{priceData.original.toLocaleString("en-IN")}</span>
+            <span className="text-xs text-shop-muted line-through">₹{priceData.original.toLocaleString("en-IN")}</span>
           )}
         </div>
       </div>
