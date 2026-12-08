@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -16,6 +17,7 @@ model User {
   gender          String?
   termsAcceptedAt DateTime?
 
+  sessions  Session[]
   addresses Address[]
 
   role      Role     @default(CUSTOMER)
@@ -42,6 +44,20 @@ model Address {
 
   @@index([userId])
   @@map("addresses")
+}
+
+model Session {
+  id             String   @id @default(uuid())
+  userId         String
+  tokenHash      String   @unique
+  expirationTime DateTime
+  createdAt      DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expirationTime])
+  @@map("sessions")
 }
 
 enum Role {

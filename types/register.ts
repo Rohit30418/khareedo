@@ -13,3 +13,7 @@ consent:boolean
 
 
 export type errorType=Partial<Record <keyof userType, string>>
+export type RegisterPayload = Omit<
+  userType,
+  "confirmPassword"
+>;

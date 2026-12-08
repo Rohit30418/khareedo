@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "@/components/ui/StoreLink";
-
+import { useRouter } from "next/navigation";
 import {
   useState,
   type ChangeEvent,
@@ -11,7 +11,7 @@ import {
 } from "react";
 
 import type { userType, errorType } from "@/types/register";
-
+import { useRegister } from "@/services/auth.service";
 const initialUserData: userType = {
   name: "",
   email: "",
@@ -119,6 +119,9 @@ function SectionHeading({
 }
 
 export default function Register() {
+
+ const { Register, loading, error }=useRegister();
+ const route=useRouter();
   const [userData, setUserData] =
     useState<userType>(initialUserData);
 
@@ -243,9 +246,9 @@ export default function Register() {
   }
 
   // Form submission
-  function handleSubmit(
+ async function handleSubmit(
     e: FormEvent<HTMLFormElement>
-  ): void {
+  ): Promise<void> {
     e.preventDefault();
 
     setMessage("");
@@ -263,19 +266,13 @@ export default function Register() {
       return;
     }
 
-    // =====================================
-    // YOUR MACHINE CODING CHALLENGE
-    // =====================================
-
-    // TODO: Add loading state
-    // TODO: Call registration API
-    // TODO: Handle API response
-    // TODO: Handle backend errors
-    // TODO: Reset form after success
-    // TODO: Navigate to login page
-
+   const{confirmPassword,...payload}=userData;
+   const user= await Register(payload);
+    if (user) {
+      route.push("/login")
+    }
     setMessage(
-      "Validation successful. Your account has not been submitted yet."
+      "Validation successful. Your account has been created"
     );
   }
 
@@ -937,6 +934,7 @@ export default function Register() {
 
             {/* Submit button */}
             <button
+              disabled={loading}
               type="submit"
               className="
                 flex min-h-12 w-full items-center
@@ -953,13 +951,15 @@ export default function Register() {
                 disabled:opacity-60
               "
             >
-              Create account
+            {loading?"submitting...":<>Create account
 
               <i
                 className="fa-solid fa-arrow-right"
                 aria-hidden="true"
-              />
+              /></>}
             </button>
+
+          {error && <p className="text-red-600">{error.message}</p>}
 
             <p
               className="

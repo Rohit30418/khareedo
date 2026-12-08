@@ -69,3 +69,14 @@ export const registerSchema = z.object({
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
+
+
+
+export const LoginSchema=z.object({
+  email:z.string().trim().email("invalid email address").toLowerCase(),
+  password:z.string().min(1,"Password is required").refine(
+    value=>new TextEncoder().encode(value).length<=72,"Password is too long"
+  )
+})
+
+export type LoginInput=z.infer<typeof LoginSchema>
