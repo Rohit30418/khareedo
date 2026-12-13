@@ -10,6 +10,7 @@ import ShoppingGuide from "@/components/layout/ShoppingGuide";
 import "@/styles/concierge.css";
 import "@/styles/khareedo-design.css";
 import Providers from "./providers";
+import { CartProvider } from "./context/cartContext";
 
 const bodyFont = Inter({ variable: "--kh-body-font", subsets: ["latin"], display: "swap" });
 const headingFont = Lora({ variable: "--kh-heading-font", subsets: ["latin"], display: "swap" });
@@ -24,12 +25,16 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return <html lang="en" suppressHydrationWarning className={`${bodyFont.variable} ${headingFont.variable} h-full antialiased`}>
     <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
-    <body className="min-h-full"><Providers>
+    <body className="min-h-full">
+      <CartProvider>
+      <Providers>
       <div className="kh-app-shell">
         <div className="kh-navigation-progress" role="status" aria-label="Loading page"><span aria-hidden="true"/><span className="sr-only">Loading page</span></div>
         <a className="kh-skip-link" href="#main-content">Skip to main content</a>
         <HeaderWrapper /><main id="main-content" tabIndex={-1}><div className="kh-inner-navigation-loader" role="status" aria-label="Loading next page"><span className="kh-page-loader-ring" aria-hidden="true"/><span className="sr-only">Loading next page</span></div>{children}</main><Footer /><ShoppingGuide />
       </div>
-    </Providers></body>
+    </Providers>
+    </CartProvider>
+    </body>
   </html>;
 }

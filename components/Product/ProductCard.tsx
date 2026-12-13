@@ -13,7 +13,7 @@ const encodeId = (id: number) => btoa(String(id)).replace(/\+/g, "-").replace(/\
 const ProductCard = ({ item }: { item: Product }) => {
 
 
-   const {addItem,error,loading}=useAddItem()
+   const {addItem}=useAddItem()
   const productUrl = `/${slugify(item.category)}/${slugify(item.title)}/${encodeId(item.id)}`;
   const priceData = useMemo(() => {
     const original = Math.floor(Number(item.price || 0) * 85);

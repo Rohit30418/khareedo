@@ -65,6 +65,10 @@ export async function GET(request: Request) {
     });
 
     const totalItems = allItems.length;
+    const totalQuantity = allItems.reduce(
+  (total, item) => total + item.quantity,
+  0
+);
     const totalPages = Math.max(1, Math.ceil(totalItems / limit));
     const page = Math.min(parsed.data.page, totalPages); // clamp
 
@@ -112,7 +116,7 @@ export async function GET(request: Request) {
       success: true,
       message: "Cart fetched successfully",
       data,
-      meta: { page, limit, totalItems, totalPages, subtotal },
+      meta: { page, limit,totalQuantity, totalItems, totalPages, subtotal },
     });
   } catch (error) {
     console.error("GET cart error:", error);
