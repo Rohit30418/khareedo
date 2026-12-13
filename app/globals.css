@@ -1,26 +1,25 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-brandOrange: var(--kh-accent);
+  --color-lightBg: var(--kh-bg);
+  --color-darkBg: var(--kh-bg);
+  --color-lightText: var(--kh-ink);
+  --color-darkText: var(--kh-ink);
+  --color-shop-bg: var(--kh-bg);
+  --color-shop-paper: var(--kh-paper);
+  --color-shop-ink: var(--kh-ink);
+  --color-shop-muted: var(--kh-muted);
+  --color-shop-line: var(--kh-line);
+  --color-shop-soft: var(--kh-soft);
+  --color-shop-photo: var(--kh-photo);
+  --color-shop-accent: var(--kh-accent);
+  --color-shop-action: var(--kh-button);
+  --color-shop-on-action: var(--kh-button-text);
+  --color-shop-success: var(--kh-success);
+  --color-shop-success-bg: var(--kh-success-bg);
+  --color-shop-danger: var(--kh-danger);
+  --color-shop-danger-bg: var(--kh-danger-bg);
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+:root { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
