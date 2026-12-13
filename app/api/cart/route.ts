@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import {  success, z } from "zod";
+import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 
 export const runtime = "nodejs";
@@ -77,7 +77,7 @@ export async function GET(request: Request) {
         success: true,
         message: "Cart is empty",
         data: [],
-        meta: { page: 1, limit, totalItems: 0, totalPages: 1, subtotal: 0 },
+        meta: { page: 1, limit, totalQuantity: 0, totalItems: 0, totalPages: 1, subtotal: 0 },
       });
     }
 

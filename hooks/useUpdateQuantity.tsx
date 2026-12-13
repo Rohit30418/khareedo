@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { notifyCartUpdated } from "@/app/context/cartContext";
 
 type ErrorType = {
   message: string;
@@ -29,12 +30,13 @@ export const useUpdateQuantity = () => {
         body: JSON.stringify(payload),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
 
       if (!res.ok) {
-        throw new Error(data.message || "Failed to update quantity");
+        throw new Error(data?.message || "Failed to update quantity");
       }
 
+      notifyCartUpdated();
       return data;
 
     } catch (error: unknown) {
@@ -50,5 +52,5 @@ export const useUpdateQuantity = () => {
     }
   };
 
-  return { updateQuantity };
+  return { updateQuantity, loading, error };
 };

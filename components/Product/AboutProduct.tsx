@@ -40,16 +40,18 @@ const AboutProduct = ({ product: data, children }: { product: Product; children:
   const discountPrice = discountedInr.toLocaleString('en-IN');
   const originalPrice = originalInr.toLocaleString('en-IN');
 
-  const addToCart =async () => {
-   try {
-     await addItem(data.id);
-     toast.success("item is added");
-   } catch (error) {
-    toast.error("item could not added")
-   }
-    // if (!data) return;
-    // try { addGuestCartItem(data, qty); toast.success("Added to your cart"); }
-    // catch { toast.error("Could not save this cart in your browser"); }
+  const addToCart = async () => {
+    try {
+      const added = await addItem(data.id);
+      if (added) {
+        toast.success("item is added");
+        return;
+      }
+      addGuestCartItem(data, qty);
+      toast.success("Added to your cart");
+    } catch {
+      toast.error("item could not added");
+    }
   };
 
   return (

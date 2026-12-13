@@ -1,5 +1,6 @@
 import type { CartItem } from "@/types/cart";
 import type { Product } from "@/types/product";
+import { notifyCartUpdated } from "@/lib/cart-count";
 function isCartItem(item: unknown): item is CartItem {
   if (!item || typeof item !== "object" || Array.isArray(item)) return false;
   const value = item as Record<string, unknown>;
@@ -19,7 +20,7 @@ export function readGuestCart(): CartItem[] {
 }
 export function writeGuestCart(items: CartItem[]) {
   localStorage.setItem("cartItem", JSON.stringify(items));
-  window.dispatchEvent(new Event("khareedo:cart-updated"));
+  notifyCartUpdated();
 }
 export function addGuestCartItem(product: Product, quantity: number) {
   const cartItem: CartItem = {

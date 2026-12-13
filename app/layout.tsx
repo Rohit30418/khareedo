@@ -11,6 +11,7 @@ import "@/styles/concierge.css";
 import "@/styles/khareedo-design.css";
 import Providers from "./providers";
 import { CartProvider } from "./context/cartContext";
+import { getCurrentUser } from "@/lib/auth";
 
 const bodyFont = Inter({ variable: "--kh-body-font", subsets: ["latin"], display: "swap" });
 const headingFont = Lora({ variable: "--kh-heading-font", subsets: ["latin"], display: "swap" });
@@ -22,16 +23,17 @@ export const metadata: Metadata = {
   metadataBase: siteUrl(),
   openGraph: { type: "website", siteName: "Khareedo", title: "Khareedo — everyday finds", description: "Explore electronics, fashion, home and beauty." },
 };
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const userInfo = await getCurrentUser();
   return <html lang="en" suppressHydrationWarning className={`${bodyFont.variable} ${headingFont.variable} h-full antialiased`}>
     <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
     <body className="min-h-full">
-      <CartProvider>
+      <CartProvider isLoggedIn={Boolean(userInfo)} initialCount={0}>
       <Providers>
       <div className="kh-app-shell">
         <div className="kh-navigation-progress" role="status" aria-label="Loading page"><span aria-hidden="true"/><span className="sr-only">Loading page</span></div>
         <a className="kh-skip-link" href="#main-content">Skip to main content</a>
-        <HeaderWrapper /><main id="main-content" tabIndex={-1}><div className="kh-inner-navigation-loader" role="status" aria-label="Loading next page"><span className="kh-page-loader-ring" aria-hidden="true"/><span className="sr-only">Loading next page</span></div>{children}</main><Footer /><ShoppingGuide />
+        <HeaderWrapper userInfo={userInfo} /><main id="main-content" tabIndex={-1}><div className="kh-inner-navigation-loader" role="status" aria-label="Loading next page"><span className="kh-page-loader-ring" aria-hidden="true"/><span className="sr-only">Loading next page</span></div>{children}</main><Footer /><ShoppingGuide />
       </div>
     </Providers>
     </CartProvider>

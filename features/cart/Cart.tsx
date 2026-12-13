@@ -7,6 +7,7 @@ import Link from "@/components/ui/StoreLink";
 import { toast } from "@/lib/toast";
 import InnerBanner from "@/common/InnerBanner";
 import { CartSkeleton } from "@/components/ui/StorefrontSkeleton";
+import { notifyCartUpdated } from "@/app/context/cartContext";
 
 interface CartProduct {
   id: number; // product id
@@ -58,7 +59,8 @@ const Cart = () => {
       setPageLoading(true);
       try {
         const res = await fetch(
-          `/api/cart?page=${page}&limit=${ITEMS_PER_PAGE}`
+          `/api/cart?page=${page}&limit=${ITEMS_PER_PAGE}`,
+          { cache: "no-store" }
         );
         const result = await res.json();
 
@@ -108,6 +110,7 @@ const Cart = () => {
 
       if (!res.ok) throw new Error(result.message || "Failed to delete item");
 
+      notifyCartUpdated();
       toast.success("Item is deleted");
       await fetchCart(pageNo);
     } catch (error) {
@@ -132,6 +135,7 @@ const Cart = () => {
 
       if (!res.ok) throw new Error(result.message || "Failed to update");
 
+      notifyCartUpdated();
       // refetch so quantity, row total and subtotal all come from the server
       await fetchCart(pageNo);
     } catch (error) {

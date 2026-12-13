@@ -22,10 +22,12 @@ const ProductCard = ({ item }: { item: Product }) => {
   }, [item.price, item.discountPercentage]);
 
 
-  const addToCart =  async() => {
-    try { 
-    await addItem(item.id);
-      addGuestCartItem(item, 1);
+  const addToCart = async () => {
+    try {
+      const added = await addItem(item.id);
+      if (!added) {
+        addGuestCartItem(item, 1);
+      }
       toast.success("Added to your cart");
     } catch {
       toast.error("Could not save the cart in this browser");

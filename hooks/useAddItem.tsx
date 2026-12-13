@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { notifyCartUpdated } from "@/app/context/cartContext";
 
 type ErrorType = {
   message: string;
@@ -26,12 +27,13 @@ export const useAddItem = () => {
         }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
 
       if (!res.ok) {
-        throw new Error(data.message || "Failed to add item");
+        throw new Error(data?.message || "Failed to add item");
       }
 
+      notifyCartUpdated();
       return data;
 
     } catch (error: unknown) {

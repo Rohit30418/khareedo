@@ -11,8 +11,6 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { toast } from "@/lib/toast";
 import { logoutUser } from "@/store/user-slice";
 import { Menu } from "@/utils/menu-data";
-import type { CartItem } from "@/types/cart";
-import { readGuestCart as readStoredCart } from "@/lib/guest-cart";
 import { useCart } from "@/app/context/cartContext";
 
 interface HeaderProps {
@@ -29,11 +27,6 @@ const formatCategory = (value: string): string =>
     .replace(/-/g, " ")
     .replace(/\b\w/g, char => char.toUpperCase());
 
-// Header only needs the quantity; the storage helper validates the complete item.
-function readGuestCart(): Pick<CartItem, "quantity">[] {
-  return readStoredCart();
-}
-
 const categories = [...new Set(Menu.flatMap(group => group.sub))];
 
 const Header = ({ userInfo }: HeaderProps) => {
@@ -44,8 +37,6 @@ const Header = ({ userInfo }: HeaderProps) => {
   const [navigationPending, startNavigation] = useTransition();
   const pathname = usePathname();
 
-  const [guestCart, setGuestCart] = useState<Pick<CartItem, "quantity">[]>([]);
-  const [guestHydrated, setGuestHydrated] = useState(false);
   const [query, setQuery] = useState("");
   const [searchActive, setSearchActive] = useState(false);
   const [activeGroup, setActiveGroup] = useState<string | null>(null);
@@ -56,11 +47,7 @@ const Header = ({ userInfo }: HeaderProps) => {
   const navigationRef = useRef<HTMLElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
 
-  // Single source of truth for the badge:
-  //  - logged in: server initialCount, changed only by explicit actions
-  //    (add / remove / logout) through incrementCartCount / setCartCount
-  //  - guest: derived from localStorage below
-  const { cartCount, setCartCount } = useCart();
+  const { cartCount, resetCartCount } = useCart();
 
   const closeDrawer = useCallback(() => setMobileOpen(false), []);
   useDialogFocus(mobileOpen, drawerRef, closeDrawer);
@@ -72,32 +59,6 @@ const Header = ({ userInfo }: HeaderProps) => {
       .filter(name => formatCategory(name).toLowerCase().includes(term))
       .slice(0, 7);
   }, [query]);
-
-  // Guest cart: read from localStorage and keep in sync.
-  useEffect(() => {
-    const refresh = () => setGuestCart(readGuestCart());
-    refresh();
-    setGuestHydrated(true);
-    window.addEventListener("khareedo:cart-updated", refresh);
-    window.addEventListener("storage", refresh);
-    return () => {
-      window.removeEventListener("khareedo:cart-updated", refresh);
-      window.removeEventListener("storage", refresh);
-    };
-  }, []);
-
-  const guestCount = useMemo(
-    () => guestCart.reduce((n, item) => n + (Number(item.quantity) || 1), 0),
-    [guestCart]
-  );
-
-  // Guests only: derive the count from localStorage once it has been read.
-  // Logged-in users are never overwritten here, which prevents the
-  // "5 then 0" blink on refresh.
-  useEffect(() => {
-    if (isLoggedIn || !guestHydrated) return;
-    setCartCount(guestCount);
-  }, [isLoggedIn, guestHydrated, guestCount, setCartCount]);
 
   // Close everything on route change.
   useEffect(() => {
@@ -170,8 +131,8 @@ const Header = ({ userInfo }: HeaderProps) => {
       const res = await fetch("/api/auth/logout", { method: "POST" });
       if (!res.ok) throw new Error("Logout failed");
 
+      resetCartCount();
       dispatch(logoutUser()); // clear Redux user + myCart
-      setCartCount(0);
       setAccountOpen(false);
       setMobileOpen(false);
 
