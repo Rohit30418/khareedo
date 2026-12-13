@@ -1,12 +1,21 @@
+
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  reactStrictMode: false,
   devIndicators: false,
   experimental: {
     agentFeedback: true,
   },
-  images: { remotePatterns: [{ protocol: "https", hostname: "cdn.dummyjson.com", pathname: "/**" }] },
-  // Use the standard App Router caching model for explicit SSR and ISR examples.
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "cdn.dummyjson.com",
+        pathname: "/**",
+      },
+    ],
+  },
   cacheComponents: false,
   turbopack: {
     rules: {

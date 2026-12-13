@@ -7,10 +7,13 @@ import LazyImg from "../../common/LazyImg";
 import { addGuestCartItem } from "@/lib/guest-cart";
 import type { Product } from "@/types/product";
 import { slugify } from "../../features/Slugify";
-
+import { useAddItem } from "@/hooks/useAddItem";
 const encodeId = (id: number) => btoa(String(id)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 
 const ProductCard = ({ item }: { item: Product }) => {
+
+
+   const {addItem,error,loading}=useAddItem()
   const productUrl = `/${slugify(item.category)}/${slugify(item.title)}/${encodeId(item.id)}`;
   const priceData = useMemo(() => {
     const original = Math.floor(Number(item.price || 0) * 85);
@@ -18,14 +21,17 @@ const ProductCard = ({ item }: { item: Product }) => {
     return { original, discounted };
   }, [item.price, item.discountPercentage]);
 
-  const addToCart = () => {
-    try {
+
+  const addToCart =  async() => {
+    try { 
+    await addItem(item.id);
       addGuestCartItem(item, 1);
       toast.success("Added to your cart");
     } catch {
       toast.error("Could not save the cart in this browser");
     }
   };
+
 
   return (
     <article className="kh-card group flex flex-col">

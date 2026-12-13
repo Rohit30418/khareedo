@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "@/components/ui/StoreLink";
-
+import { useRouter } from "next/navigation";
 import {
   useState,
   type ChangeEvent,
@@ -67,7 +67,7 @@ export default function Login() {
   const [apiError, setApiError] = useState("");
 
   const [success, setSuccess] = useState("");
-
+  const router=useRouter();
   const [showPassword, setShowPassword] =
     useState(false);
 
@@ -211,6 +211,9 @@ export default function Login() {
 
       setShowPassword(false);
       setErrors({});
+
+      router.push("/");
+      router.refresh();
 
       // Session management and redirection
       // will be implemented in the next stage.

@@ -14,6 +14,17 @@ import { Menu } from "@/utils/menu-data";
 import type { CartItem } from "@/types/cart";
 import { readGuestCart as readStoredCart } from "@/lib/guest-cart";
 
+
+interface headerProp{
+userInfo:{
+  email:string
+id:string,
+name:string
+role: "CUSTOMER" | "ADMIN";
+}|null
+}
+
+
 const formatCategory = (value:string):string => String(value || "").replace(/-/g, " ").replace(/\b\w/g, char => char.toUpperCase());
 
 // Header only needs the quantity; the storage helper validates the complete item.
@@ -23,14 +34,15 @@ function readGuestCart(): Pick<CartItem, "quantity">[] {
 
 const categories = [...new Set(Menu.flatMap(group => group.sub))];
 
-const Header = () => {
+const Header = ({userInfo}:headerProp) => {
+  const isLoggedIn=Boolean(userInfo)
   const dispatch = useAppDispatch();
   const wishlistCount = useAppSelector(state => state.wishlist.length);
   const router = useRouter();
   const [navigationPending, startNavigation] = useTransition();
   const pathname = usePathname();
   const user = useAppSelector(state => state?.user?.userData);
-  const isLoggedIn = useAppSelector(state => Boolean(state?.user?.isLoggedIn));
+  // const isLoggedIn = useAppSelector(state => Boolean(state?.user?.isLoggedIn));
   const accountCart = useAppSelector(state => state?.user?.myCart || []);
   const [guestCart, setGuestCart] = useState<Pick<CartItem,"quantity">[]>([]);
   const [query, setQuery] = useState("");
@@ -70,6 +82,8 @@ const Header = () => {
     setSearchActive(false);
   }, [pathname]);
 
+
+ 
   useEffect(() => {
     if (!mobileOpen) return;
     const previous = document.body.style.overflow;
@@ -121,18 +135,26 @@ const Header = () => {
     setMobileOpen(false);
   };
 
-  const logout = () => {
-    try {
-      // Real session termination will be connected in the backend phase.
-      dispatch(logoutUser());
-      setAccountOpen(false);
-      setMobileOpen(false);
-      toast.success("Signed out successfully");
-      startNavigation(() => router.push("/"));
-    } catch {
-      toast.error("Could not sign out. Try again.");
+  const logout = async () => {
+  try {
+    const res = await fetch("/api/auth/logout", {
+      method: "POST",
+    });
+
+    if (!res.ok) {
+      throw new Error("Logout failed");
     }
-  };
+
+    setAccountOpen(false);
+    setMobileOpen(false);
+
+    toast.success("Signed out successfully");
+    router.refresh();
+    router.push("/");
+  } catch (error) {
+    toast.error("Could not sign out. Try again.");
+  }
+};
 
   const searchForm = (compact:boolean) => (
     <form className={"kh-search " + (compact ? "kh-search-mobile" : "")} ref={compact ? undefined : searchRef} onSubmit={search} role="search">
@@ -178,7 +200,7 @@ const Header = () => {
                 onClick={() => setAccountOpen(open => !open)}><i className="fa-regular fa-user" aria-hidden="true" /></button>
               {accountOpen && (
                 <div className="kh-account-popover">
-                  <strong>{isLoggedIn ? (user?.displayName || "Your account") : "Welcome to Khareedo"}</strong>
+                  <strong>{isLoggedIn ? (userInfo?.name || "Your account") : "Welcome to Khareedo"}</strong>
                   <span>{isLoggedIn ? "Your account" : "Explore your account"}</span>
                   {isLoggedIn ? (
                     <>

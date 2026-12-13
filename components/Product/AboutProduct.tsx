@@ -7,7 +7,7 @@ import { addGuestCartItem } from '@/lib/guest-cart';
 import type { Product } from '@/types/product';
 import Heading from '@/common/Heading';
 import InnerBanner from '@/common/InnerBanner';
-
+import { useAddItem } from '@/hooks/useAddItem';
 const TabButton = ({ active, label, onClick }: { active: boolean; label: string; onClick: () => void }) => (
   <button type="button" aria-pressed={active}
     onClick={onClick}
@@ -29,7 +29,7 @@ const AboutProduct = ({ product: data, children }: { product: Product; children:
   const [selectedImage, setSelectedImage] = useState<string>(data.thumbnail);
   const [activeTab, setActiveTab] = useState('desc');
   const [qty, setQty] = useState(1);
-
+  const {addItem,loading}=useAddItem()
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [data.id]);
@@ -40,10 +40,16 @@ const AboutProduct = ({ product: data, children }: { product: Product; children:
   const discountPrice = discountedInr.toLocaleString('en-IN');
   const originalPrice = originalInr.toLocaleString('en-IN');
 
-  const addToCart = () => {
-    if (!data) return;
-    try { addGuestCartItem(data, qty); toast.success("Added to your cart"); }
-    catch { toast.error("Could not save this cart in your browser"); }
+  const addToCart =async () => {
+   try {
+     await addItem(data.id);
+     toast.success("item is added");
+   } catch (error) {
+    toast.error("item could not added")
+   }
+    // if (!data) return;
+    // try { addGuestCartItem(data, qty); toast.success("Added to your cart"); }
+    // catch { toast.error("Could not save this cart in your browser"); }
   };
 
   return (
@@ -145,8 +151,9 @@ const AboutProduct = ({ product: data, children }: { product: Product; children:
                    <WishlistButton product={data} />
                    {/* Add To Cart */}
                    <button type="button" onClick={addToCart} className="kh-add-bag flex-1 bg-shop-action py-4 text-shop-on-action font-bold text-lg h-14 rounded-xl  transition-all transform active:scale-[0.98] flex items-center justify-center gap-2">
+                    {loading?"adding..." :<>
                      <i className="fa-solid fa-cart-shopping"></i>
-                     Add to Cart
+                     Add to Cart</>}
                    </button>
                    
 

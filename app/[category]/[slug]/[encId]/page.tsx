@@ -37,7 +37,7 @@ export default async function ProductPage({ params }: Props) {
   const product = await getProduct(id);
   if (!product) notFound();
   return <AboutProduct key={encId} product={product}>
-    <Suspense fallback={<ProductGridSkeleton count={6} label="Loading similar products" className="grid gap-5 grid-cols-2 lg:grid-cols-3"/>}>
+    <Suspense fallback={<ProductGridSkeleton count={6} label="Loading similar products" className="grid gap-5 grid-cols-2 lg:grid-cols-3" />}>
       <RelatedProducts category={product.category} id={product.id} />
     </Suspense>
   </AboutProduct>;

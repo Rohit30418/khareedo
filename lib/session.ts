@@ -33,22 +33,47 @@ export async function createSession(userId: string) {
 }
 
 
-export async function validateSession(token:string){
-const tokenHash=hashToken(token)
-const session=await prisma.session.findUnique({
- where:{
-    tokenHash
- },select:{
-    id:true,
-    createdAt:true,
-    user:{
-        select:{
-            id:true,
-            name:true,
-            email:true,
-            role:true
-        }
-    }
- }
-})
+
+export async function validateSession(token: string) {
+  const tokenHash = hashToken(token);
+  const session = await prisma.session.findUnique({
+    where: {
+      tokenHash,
+    },
+    select: {
+      id: true,
+      expirationTime: true,
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+        },
+      },
+    },
+  });
+
+  if (!session) {
+    return { session: null, user: null };
+  }
+
+  // Check whether session has expired
+  if (session.expirationTime <= new Date()) {
+    await prisma.session.delete({
+      where: {
+        id: session.id,
+      },
+    });
+
+    return { session: null, user: null };
+  }
+
+  return {
+    session: {
+      id: session.id,
+      expirationTime: session.expirationTime,
+    },
+    user: session.user,
+  };
 }
