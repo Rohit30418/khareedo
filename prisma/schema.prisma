@@ -8,23 +8,60 @@ datasource db {
   provider = "postgresql"
 }
 
+// ==========================
+// ENUMS
+// ==========================
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+// ==========================
+// USER
+// ==========================
+
 model User {
-  id              String    @id @default(uuid())
+  id              String   @id @default(uuid())
   name            String
-  email           String    @unique
+  email           String   @unique
   passwordHash    String
   phone           String?
   gender          String?
   termsAcceptedAt DateTime?
-  sessions  Session[]
-  addresses Address[]
-  cartItems CartItem[]
-  role      Role     @default(CUSTOMER)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+
+  role            Role     @default(CUSTOMER)
+
+  sessions        Session[]
+  addresses       Address[]
+  cartItems       CartItem[]
+  orders          Order[]
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   @@map("users")
 }
+
+// ==========================
+// ADDRESS
+// ==========================
 
 model Address {
   id         String  @id @default(uuid())
@@ -36,14 +73,18 @@ model Address {
   postalCode String?
   isDefault  Boolean @default(false)
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   @@index([userId])
   @@map("addresses")
 }
+
+// ==========================
+// SESSION
+// ==========================
 
 model Session {
   id             String   @id @default(uuid())
@@ -52,33 +93,84 @@ model Session {
   expirationTime DateTime
   createdAt      DateTime @default(now())
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([expirationTime])
   @@map("sessions")
 }
 
-
+// ==========================
+// CART
+// ==========================
 
 model CartItem {
   id        String   @id @default(uuid())
   userId    String
   productId Int
   quantity  Int      @default(1)
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, productId])
   @@map("cart_items")
 }
 
+// ==========================
+// ORDER
+// ==========================
 
+model Order {
+  id              String        @id @default(uuid())
+  userId          String
 
+  totalPrice      Decimal       @db.Decimal(10, 2)
 
-enum Role {
-  CUSTOMER
-  ADMIN
+  status          OrderStatus   @default(PENDING)
+  paymentStatus   PaymentStatus @default(PENDING)
+
+  // Shipping address snapshot
+  shippingName    String
+  shippingPhone   String
+  shippingAddress String
+  shippingCity    String
+  shippingState   String
+  shippingPincode String
+  shippingCountry String
+
+  items           OrderItem[]
+
+  user            User          @relation(fields: [userId], references: [id])
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([userId])
+  @@map("orders")
+}
+
+// ==========================
+// ORDER ITEM
+// ==========================
+
+model OrderItem {
+  id          String   @id @default(uuid())
+  orderId     String
+  productId   Int
+
+  // Product details at purchase time
+  productName String
+  quantity    Int
+  unitPrice   Decimal  @db.Decimal(10, 2)
+  subtotal    Decimal  @db.Decimal(10, 2)
+
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
 }
