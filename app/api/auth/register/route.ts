@@ -1,7 +1,6 @@
 
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { Prisma } from "@/generated/prisma/client";
 import bcrypt from "bcryptjs";
 import { registerSchema } from "@/validation/auth";
 
@@ -114,8 +113,10 @@ export async function POST(request: Request) {
   } catch (error) {
 
     if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2002"
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      (error as { code?: string }).code === "P2002"
     ) {
       return NextResponse.json(
         {
