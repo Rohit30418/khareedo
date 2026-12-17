@@ -1,7 +1,11 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import React, { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import Link from "@/components/ui/StoreLink";
+import ThemeToggle from "./ThemeToggle";
+import BrandLogo from "./BrandLogo";
+import HeartIcon from "@/components/Product/HeartIcon";
+import { useDialogFocus } from "@/lib/use-dialog-focus";
 import { usePathname, useRouter } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { toast } from "@/lib/toast";
@@ -23,6 +27,7 @@ const Header = () => {
   const dispatch = useAppDispatch();
   const wishlistCount = useAppSelector(state => state.wishlist.length);
   const router = useRouter();
+  const [navigationPending, startNavigation] = useTransition();
   const pathname = usePathname();
   const user = useAppSelector(state => state?.user?.userData);
   const isLoggedIn = useAppSelector(state => Boolean(state?.user?.isLoggedIn));
@@ -36,6 +41,9 @@ const Header = () => {
   const [accountOpen, setAccountOpen] = useState(false);
   const searchRef = useRef<HTMLFormElement>(null);
   const navigationRef = useRef<HTMLElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
+  const closeDrawer = useCallback(() => setMobileOpen(false), []);
+  useDialogFocus(mobileOpen, drawerRef, closeDrawer);
 
   const suggestions = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -107,7 +115,7 @@ const Header = () => {
     event.preventDefault();
     const term = query.trim().slice(0, 100);
     if (!term) return;
-    router.push("/search?q=" + encodeURIComponent(term));
+    startNavigation(() => router.push("/search?q=" + encodeURIComponent(term)));
     setQuery("");
     setSearchActive(false);
     setMobileOpen(false);
@@ -120,7 +128,7 @@ const Header = () => {
       setAccountOpen(false);
       setMobileOpen(false);
       toast.success("Signed out successfully");
-      router.push("/");
+      startNavigation(() => router.push("/"));
     } catch {
       toast.error("Could not sign out. Try again.");
     }
@@ -157,31 +165,21 @@ const Header = () => {
 
   return (
     <div className="kh-header">
-      <div className="kh-contact-bar" aria-label="Example store contact information">
-        <div className="container mx-auto px-5 kh-contact-inner">
-          <div className="kh-contact-left">
-            <span className="kh-contact-demo">DEMO CONTACT</span>
-            <span className="kh-contact-item"><i className="fa-solid fa-phone" aria-hidden="true" /> +91 00000 00000</span>
-            <span className="kh-contact-item kh-contact-email"><i className="fa-regular fa-envelope" aria-hidden="true" /> support@khareedo.example</span>
-          </div>
-          <div className="kh-contact-right">
-            <span className="kh-contact-hours"><i className="fa-regular fa-clock" aria-hidden="true" /> Mon–Sat · 10 AM–6 PM</span>
-            <span className="kh-contact-disclaimer">Sample details, not active support</span>
-          </div>
-        </div>
-      </div>
+      {navigationPending && <span hidden className="kh-navigation-pending" aria-hidden="true"/>}
+      <div className="kh-portfolio-strip">Discover electronics, fashion, home &amp; beauty <Link href="/products">Shop the collections →</Link></div>
       <header className="kh-premium-header" ref={navigationRef}>
         <div className="container mx-auto px-5 kh-header-main">
-          <Link href="/" className="kh-premium-logo" aria-label="Khareedo home"><span className="kh-logo-glyph">k.</span>khareedo<span className="kh-logo-period">.</span></Link>
+          <BrandLogo />
           <div className="kh-desktop-search">{searchForm(false)}</div>
           <nav className="kh-header-actions" aria-label="Account and cart">
+            <ThemeToggle />
             <div className="kh-account-area">
               <button className="kh-icon-button" type="button" aria-label="Account menu" aria-expanded={accountOpen}
                 onClick={() => setAccountOpen(open => !open)}><i className="fa-regular fa-user" aria-hidden="true" /></button>
               {accountOpen && (
                 <div className="kh-account-popover">
                   <strong>{isLoggedIn ? (user?.displayName || "Your account") : "Welcome to Khareedo"}</strong>
-                  <span>{isLoggedIn ? "Your shopping demo account" : "Sign in to keep track of orders"}</span>
+                  <span>{isLoggedIn ? "Your account" : "Explore your account"}</span>
                   {isLoggedIn ? (
                     <>
                       <Link href="/order">Your orders <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"/></Link>
@@ -196,7 +194,7 @@ const Header = () => {
                 </div>
               )}
             </div>
-            <Link href="/wishlist" className="kh-icon-button" aria-label={`Wishlist with ${wishlistCount} items`}><i className="fa-regular fa-heart" aria-hidden="true"/><span>{wishlistCount}</span></Link>
+            <Link href="/wishlist" className="kh-icon-button" aria-label={`Wishlist with ${wishlistCount} items`}><HeartIcon /><span>{wishlistCount}</span></Link>
             <Link href="/cart" className="kh-icon-button kh-cart-icon" aria-label={`Shopping bag with ${cartCount} items`}>
               <i className="fa-solid fa-bag-shopping" aria-hidden="true" />
               {cartCount > 0 && <span className="kh-bag-count">{cartCount > 99 ? "99+" : cartCount}</span>}
@@ -213,9 +211,6 @@ const Header = () => {
               <div
                 className="kh-category-menu"
                 key={group.main}
-                onMouseEnter={() => setActiveGroup(group.main)}
-                onMouseLeave={() => setActiveGroup(current => current === group.main ? null : current)}
-                onFocus={() => setActiveGroup(group.main)}
                 onBlur={event => {
                   // Allow keyboard users to tab from the trigger into the menu.
                   if (!event.currentTarget.contains(event.relatedTarget)) {
@@ -227,7 +222,7 @@ const Header = () => {
                   type="button"
                   aria-haspopup="true"
                   aria-expanded={activeGroup === group.main}
-                  onClick={() => setActiveGroup(group.main)}
+                  onClick={() => setActiveGroup(current => current === group.main ? null : group.main)}
                 >
                   {group.main.trim()} <i className="fa-solid fa-chevron-down" aria-hidden="true"/>
                 </button>
@@ -246,12 +241,13 @@ const Header = () => {
             <Link className="kh-department-orders" href="/order">Orders <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"/></Link>
           </div>
         </nav>
+        <div className="kh-mobile-search-entry container mx-auto px-5"><Link href="/search"><i className="fa-solid fa-magnifying-glass" aria-hidden="true"/> Search products <span aria-hidden="true">↗</span></Link></div>
       </header>
       {mobileOpen && (
         <div className="kh-mobile-overlay" role="presentation" onMouseDown={e => {if (e.target === e.currentTarget) setMobileOpen(false);}}>
-          <aside className="kh-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation">
+          <aside ref={drawerRef} tabIndex={-1} className="kh-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation">
             <div className="kh-mobile-drawer-head">
-              <strong>Discover Khareedo</strong>
+              <strong>Shop Khareedo</strong>
               <button className="kh-icon-button" type="button" aria-label="Close menu" onClick={() => setMobileOpen(false)}><i className="fa-solid fa-xmark" aria-hidden="true"/></button>
             </div>
             <div className="kh-mobile-drawer-body">
@@ -279,6 +275,9 @@ const Header = () => {
           </aside>
         </div>
       )}
+      <nav className="kh-mobile-bottom" aria-label="Quick navigation">
+        {([{ href: "/", label: "Home", icon: "fa-house" }, { href: "/products", label: "Shop", icon: "fa-border-all" }, { href: "/wishlist", label: "Saved", icon: "fa-heart" }, { href: "/cart", label: "Bag", icon: "fa-bag-shopping" }]).map(item => <Link href={item.href} key={item.href} aria-current={pathname === item.href || (item.href === "/products" && pathname.startsWith("/productCategory/")) ? "page" : undefined}>{item.icon === "fa-heart" ? <HeartIcon /> : <i className={"fa-solid " + item.icon} aria-hidden="true" />}<span>{item.label}</span></Link>)}
+      </nav>
     </div>
   );
 };

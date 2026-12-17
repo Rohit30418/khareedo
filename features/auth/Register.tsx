@@ -1,123 +1,987 @@
+
 "use client";
-import React, { useState } from "react";
-import Link from "next/link";
-import { toast } from "@/lib/toast";
 
-const Register = () => {
+import Link from "@/components/ui/StoreLink";
 
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+import {
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 
-  // Field Configuration for the loop
-  const fields = [
-    { label: "First Name", name: "firstName", type: "text", icon: "fa-user" },
-    { label: "Last Name", name: "lastName", type: "text", icon: "fa-user" },
-    { label: "Email", name: "email", type: "email", icon: "fa-envelope" },
-    { label: "Phone", name: "phone", type: "tel", icon: "fa-phone" },
-    { label: "Country", name: "country", type: "text", icon: "fa-flag" },
-    { label: "State", name: "state", type: "text", icon: "fa-map" },
-    { label: "City", name: "city", type: "text", icon: "fa-city" },
-    { label: "Address", name: "address", type: "text", icon: "fa-location-dot" },
-    { label: "Password", name: "password", type: "password", icon: "fa-lock", isPassword: true },
-    { label: "Confirm Password", name: "confirmPassword", type: "password", icon: "fa-shield-halved", isPassword: true },
+import type { userType, errorType } from "@/types/register";
+
+const initialUserData: userType = {
+  name: "",
+  email: "",
+  phone: "",
+  address: "",
+  gender: "",
+  country: "",
+  city: "",
+  password: "",
+  confirmPassword: "",
+  consent: false,
+};
+
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+type TextField = Exclude<keyof userType, "consent">;
+
+// Shared Tailwind classes
+const inputClass = `
+  w-full min-w-0 min-h-12
+  rounded-xl border border-[var(--kh-line)]
+  bg-[var(--kh-bg)] text-[var(--kh-ink)]
+  px-4 py-3 text-base sm:text-sm
+  placeholder:text-[var(--kh-muted)]
+  outline-none transition-colors
+  focus:border-[var(--kh-accent)]
+  focus:ring-2 focus:ring-[var(--kh-accent)]/15
+  aria-invalid:border-[var(--kh-accent)]
+`;
+
+const errorClass = `
+  text-xs font-medium text-[var(--kh-accent)]
+`;
+
+// Reusable field component
+type FieldProps = {
+  name: keyof userType;
+  label: string;
+  error?: string;
+  fullWidth?: boolean;
+  children: ReactNode;
+};
+
+function Field({
+  name,
+  label,
+  error,
+  fullWidth,
+  children,
+}: FieldProps) {
+  return (
+    <div
+      className={`flex min-w-0 flex-col gap-2 ${
+        fullWidth ? "sm:col-span-2" : ""
+      }`}
+    >
+      <label
+        htmlFor={name}
+        className="text-sm font-medium text-[var(--kh-ink)]"
+      >
+        {label}
+      </label>
+
+      {children}
+
+      {error && (
+        <p
+          id={`${name}-error`}
+          className={errorClass}
+          role="alert"
+        >
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// Reusable section heading
+function SectionHeading({
+  number,
+  title,
+}: {
+  number: string;
+  title: string;
+}) {
+  return (
+    <div className="mb-5 flex items-center gap-3">
+      <span
+        className="
+          grid size-8 place-items-center rounded-lg
+          bg-[var(--kh-soft)]
+          text-xs font-semibold
+          text-[var(--kh-accent)]
+        "
+      >
+        {number}
+      </span>
+
+      <h3 className="text-base font-semibold">
+        {title}
+      </h3>
+    </div>
+  );
+}
+
+export default function Register() {
+  const [userData, setUserData] =
+    useState<userType>(initialUserData);
+
+  const [errors, setErrors] =
+    useState<errorType>({});
+
+  const [showPassword, setShowPassword] =
+    useState(false);
+
+  const [showConfirmPassword, setShowConfirmPassword] =
+    useState(false);
+
+  const [message, setMessage] = useState("");
+
+  // Handle input, textarea and select
+  function handleInput(
+    e: ChangeEvent<
+      HTMLInputElement |
+      HTMLTextAreaElement |
+      HTMLSelectElement
+    >
+  ): void {
+    const { name, value } = e.target;
+
+    const fieldName = name as TextField;
+
+    setUserData((prev) => ({
+      ...prev,
+      [fieldName]: value,
+    }));
+
+    // Remove previous error while editing
+    setErrors((prev) => {
+      const updatedErrors = { ...prev };
+
+      delete updatedErrors[fieldName];
+
+      if (fieldName === "password") {
+        delete updatedErrors.confirmPassword;
+      }
+
+      return updatedErrors;
+    });
+
+    setMessage("");
+  }
+
+  // Handle checkbox separately
+  function handleConsent(
+    e: ChangeEvent<HTMLInputElement>
+  ): void {
+    setUserData((prev) => ({
+      ...prev,
+      consent: e.target.checked,
+    }));
+
+    setErrors((prev) => {
+      const updatedErrors = { ...prev };
+      delete updatedErrors.consent;
+      return updatedErrors;
+    });
+
+    setMessage("");
+  }
+
+  // Custom form validation
+  function handleValidation(): errorType {
+    const newErrors: errorType = {};
+
+    if (!userData.name.trim()) {
+      newErrors.name = "Please enter your full name.";
+    } else if (userData.name.trim().length < 2) {
+      newErrors.name = "Enter at least 2 characters.";
+    }
+
+    if (!userData.email.trim()) {
+      newErrors.email = "Please enter your email.";
+    } else if (!emailRegex.test(userData.email.trim())) {
+      newErrors.email = "Enter a valid email address.";
+    }
+
+    // Optional phone number
+    if (userData.phone.trim()) {
+      const phone = userData.phone
+        .trim()
+        .replace(/[\s()-]/g, "");
+
+      if (!/^\+?\d{7,15}$/.test(phone)) {
+        newErrors.phone = "Enter a valid phone number.";
+      }
+    }
+
+    if (!userData.password) {
+      newErrors.password = "Please enter your password.";
+    } else if (userData.password.length < 8) {
+      newErrors.password =
+        "Password must contain at least 8 characters.";
+    } else if (
+      new TextEncoder().encode(userData.password).length > 72
+    ) {
+      newErrors.password = "Password is too long.";
+    }
+
+    if (!userData.confirmPassword) {
+      newErrors.confirmPassword =
+        "Please confirm your password.";
+    } else if (
+      userData.confirmPassword !== userData.password
+    ) {
+      newErrors.confirmPassword =
+        "Passwords do not match.";
+    }
+
+    if (!userData.consent) {
+      newErrors.consent =
+        "Please accept the Terms and Privacy Policy.";
+    }
+
+    setErrors(newErrors);
+
+    return newErrors;
+  }
+
+  // Form submission
+  function handleSubmit(
+    e: FormEvent<HTMLFormElement>
+  ): void {
+    e.preventDefault();
+
+    setMessage("");
+
+    const validationErrors = handleValidation();
+
+    if (Object.keys(validationErrors).length > 0) {
+      const firstInvalidField =
+        Object.keys(validationErrors)[0];
+
+      document
+        .getElementById(firstInvalidField)
+        ?.focus();
+
+      return;
+    }
+
+    // =====================================
+    // YOUR MACHINE CODING CHALLENGE
+    // =====================================
+
+    // TODO: Add loading state
+    // TODO: Call registration API
+    // TODO: Handle API response
+    // TODO: Handle backend errors
+    // TODO: Reset form after success
+    // TODO: Navigate to login page
+
+    setMessage(
+      "Validation successful. Your account has not been submitted yet."
+    );
+  }
+
+  // Reusable input properties
+  function fieldProps(name: TextField) {
+    return {
+      id: name,
+      name,
+      value: userData[name],
+      onChange: handleInput,
+      className: inputClass,
+      "aria-invalid": Boolean(errors[name]),
+      "aria-describedby": errors[name]
+        ? `${name}-error`
+        : undefined,
+    };
+  }
+
+  // Derived state: password strength heuristic
+  const passwordStrength = [
+    userData.password.length >= 8,
+    /[A-Z]/.test(userData.password),
+    /[a-z]/.test(userData.password),
+    /\d/.test(userData.password),
+    /[^A-Za-z0-9]/.test(userData.password),
+  ].filter(Boolean).length;
+
+  const strengthLabel =
+    passwordStrength <= 2
+      ? "Weak"
+      : passwordStrength <= 4
+        ? "Medium"
+        : "Strong";
+
+  const strengthColor =
+    passwordStrength <= 2
+      ? "bg-red-500"
+      : passwordStrength <= 4
+        ? "bg-amber-500"
+        : "bg-emerald-500";
+
+  const benefits = [
+    {
+      icon: "fa-regular fa-heart",
+      title: "Save your favourites",
+      description:
+        "Keep your favourite products in one place.",
+    },
+    {
+      icon: "fa-solid fa-bag-shopping",
+      title: "Your shopping bag",
+      description:
+        "Continue shopping whenever you want.",
+    },
+    {
+      icon: "fa-solid fa-box",
+      title: "Manage your orders",
+      description:
+        "Access your purchase and order history.",
+    },
   ];
 
   return (
-    <div className="kh-auth min-h-screen flex items-center justify-center px-4 py-10 bg-lightBg">
-      <div className="kh-auth-panel w-full max-w-4xl bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-6 md:p-10 border border-gray-100 dark:border-gray-700 transition-all duration-300">
-        
-        {/* Header */}
-        <div className="text-center mb-10">
-          <div className="mx-auto h-14 w-14 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center mb-4">
-            <i className="fa-solid fa-user-plus text-2xl text-red-600 dark:text-red-400"></i>
-          </div>
-          <h2 className="kh-form-title text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-            Create an Account
-          </h2>
-          <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-            Join us to manage your orders and profile
+    <main
+      className="
+        bg-[var(--kh-bg)]
+        text-[var(--kh-ink)]
+        px-4 py-6 sm:px-6 lg:py-10
+      "
+    >
+      <div
+        className="
+          mx-auto grid max-w-6xl
+          grid-cols-1 items-start gap-5
+          lg:grid-cols-[0.85fr_1.5fr]
+          lg:gap-8
+        "
+      >
+
+        {/* Left information panel */}
+        <aside
+          className="
+            rounded-2xl border
+            border-[var(--kh-line)]
+            bg-[var(--kh-soft)]
+            p-6 sm:p-8 lg:p-10
+            lg:sticky lg:top-32
+          "
+        >
+          <span
+            className="
+              text-[10px] font-bold uppercase
+              tracking-[0.2em]
+              text-[var(--kh-accent)]
+            "
+          >
+            Khareedo / Account
+          </span>
+
+          <h1
+            className="
+              mt-4 text-3xl font-semibold
+              leading-tight tracking-tight
+              lg:text-5xl
+            "
+          >
+            Make shopping more personal.
+          </h1>
+
+          <p
+            className="
+              mt-4 text-sm leading-relaxed
+              text-[var(--kh-muted)]
+            "
+          >
+            Discover products you love and enjoy a
+            shopping experience built around you.
           </p>
-        </div>
 
-        <p className="mb-4 text-sm text-gray-600" role="note">Frontend preview only. Registration is not connected; do not enter real personal information or passwords.</p>
-        <form className="grid grid-cols-1 md:grid-cols-2 gap-6" onSubmit={(event: React.FormEvent<HTMLFormElement>) => {
-          event.preventDefault(); toast.info("Registration will be connected during the backend phase."); event.currentTarget.reset();
-        }}>
-              
-              {fields.map(({ label, name, type, icon, isPassword }) => {
-                // Determine active type based on showPassword state
-                let inputType = type;
-                if (isPassword) {
-                  if (name === "password") inputType = showPassword ? "text" : "password";
-                  if (name === "confirmPassword") inputType = showConfirmPassword ? "text" : "password";
-                }
+          {/* Benefits */}
+          <div
+            className="
+              mt-8 hidden flex-col gap-6
+              border-t border-[var(--kh-line)]
+              pt-8 lg:flex
+            "
+          >
+            {benefits.map((benefit) => (
+              <div
+                key={benefit.title}
+                className="flex items-start gap-4"
+              >
+                <span
+                  className="
+                    grid size-11 shrink-0
+                    place-items-center rounded-xl
+                    border border-[var(--kh-line)]
+                    bg-[var(--kh-paper)]
+                    text-[var(--kh-accent)]
+                  "
+                >
+                  <i
+                    className={benefit.icon}
+                    aria-hidden="true"
+                  />
+                </span>
 
-                return (
-                  <div key={name} className="relative">
-                    <label htmlFor={name} className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {label}
-                    </label>
-                    <div className="relative group">
-                      {/* Left Icon */}
-                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <i className={`fa-solid ${icon} text-gray-400 group-focus-within:text-red-500 transition-colors`}></i>
+                <div>
+                  <h3 className="text-sm font-semibold">
+                    {benefit.title}
+                  </h3>
+
+                  <p
+                    className="
+                      mt-1 text-xs leading-relaxed
+                      text-[var(--kh-muted)]
+                    "
+                  >
+                    {benefit.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <Link
+            href="/products"
+            className="
+              mt-6 inline-flex items-center gap-3
+              text-sm font-semibold
+              text-[var(--kh-accent)]
+              hover:underline
+            "
+          >
+            Continue shopping
+
+            <i
+              className="fa-solid fa-arrow-right text-xs"
+              aria-hidden="true"
+            />
+          </Link>
+        </aside>
+
+        {/* Registration panel */}
+        <section
+          className="
+            min-w-0 rounded-2xl border
+            border-[var(--kh-line)]
+            bg-[var(--kh-paper)]
+            p-5 sm:p-8
+          "
+        >
+          {/* Header */}
+          <div className="mb-8">
+            <span
+              className="
+                text-[10px] font-bold uppercase
+                tracking-[0.2em]
+                text-[var(--kh-accent)]
+              "
+            >
+              Get started
+            </span>
+
+            <h2
+              className="
+                mt-3 text-3xl font-semibold
+                tracking-tight sm:text-4xl
+              "
+            >
+              Create your account
+            </h2>
+
+            <p
+              className="
+                mt-2 text-sm
+                text-[var(--kh-muted)]
+              "
+            >
+              Enter your details to join Khareedo.
+            </p>
+
+            <p
+              className="
+                mt-2 text-xs
+                text-[var(--kh-muted)]
+              "
+            >
+              Fields marked * are required.
+            </p>
+          </div>
+
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            className="flex flex-col gap-7"
+          >
+
+            {/* Personal information */}
+            <section
+              className="
+                border-b border-[var(--kh-line)]
+                pb-7
+              "
+              aria-label="Personal information"
+            >
+              <SectionHeading
+                number="01"
+                title="Personal information"
+              />
+
+              <div
+                className="
+                  grid grid-cols-1
+                  gap-5 sm:grid-cols-2
+                "
+              >
+                <Field
+                  name="name"
+                  label="Full name *"
+                  error={errors.name}
+                >
+                  <input
+                    {...fieldProps("name")}
+                    type="text"
+                    placeholder="Enter your full name"
+                    autoComplete="name"
+                    required
+                  />
+                </Field>
+
+                <Field
+                  name="email"
+                  label="Email address *"
+                  error={errors.email}
+                >
+                  <input
+                    {...fieldProps("email")}
+                    type="email"
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                    required
+                  />
+                </Field>
+
+                <Field
+                  name="phone"
+                  label="Phone number"
+                  error={errors.phone}
+                >
+                  <input
+                    {...fieldProps("phone")}
+                    type="tel"
+                    placeholder="+91 98765 43210"
+                    autoComplete="tel"
+                    maxLength={25}
+                  />
+                </Field>
+
+                <Field
+                  name="gender"
+                  label="Gender (optional)"
+                  error={errors.gender}
+                >
+                  <select {...fieldProps("gender")}>
+                    <option value="">
+                      Select gender
+                    </option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                    <option value="prefer-not-to-say">
+                      Prefer not to say
+                    </option>
+                  </select>
+                </Field>
+              </div>
+            </section>
+
+            {/* Address information */}
+            <section
+              className="
+                border-b border-[var(--kh-line)]
+                pb-7
+              "
+              aria-label="Address information"
+            >
+              <SectionHeading
+                number="02"
+                title="Address information"
+              />
+
+              <p
+                className="
+                  mb-4 text-xs
+                  text-[var(--kh-muted)]
+                "
+              >
+                Optional. You can also add your
+                address during checkout.
+              </p>
+
+              <div
+                className="
+                  grid grid-cols-1
+                  gap-5 sm:grid-cols-2
+                "
+              >
+                <Field
+                  name="country"
+                  label="Country"
+                  error={errors.country}
+                >
+                  <select
+                    {...fieldProps("country")}
+                    autoComplete="country-name"
+                  >
+                    <option value="">
+                      Select country
+                    </option>
+                    <option value="India">India</option>
+                    <option value="USA">
+                      United States
+                    </option>
+                    <option value="UK">
+                      United Kingdom
+                    </option>
+                    <option value="Canada">Canada</option>
+                    <option value="Australia">
+                      Australia
+                    </option>
+                    <option value="Other">Other</option>
+                  </select>
+                </Field>
+
+                <Field
+                  name="city"
+                  label="City"
+                  error={errors.city}
+                >
+                  <input
+                    {...fieldProps("city")}
+                    placeholder="Enter your city"
+                    autoComplete="address-level2"
+                  />
+                </Field>
+
+                <Field
+                  name="address"
+                  label="Street address"
+                  error={errors.address}
+                  fullWidth
+                >
+                  <textarea
+                    {...fieldProps("address")}
+                    className={`${inputClass} min-h-24 resize-y`}
+                    placeholder="House number, building and street"
+                    autoComplete="street-address"
+                    rows={3}
+                  />
+                </Field>
+              </div>
+            </section>
+
+            {/* Account security */}
+            <section
+              className="
+                border-b border-[var(--kh-line)]
+                pb-7
+              "
+              aria-label="Account security"
+            >
+              <SectionHeading
+                number="03"
+                title="Account security"
+              />
+
+              <div
+                className="
+                  grid grid-cols-1
+                  gap-5 sm:grid-cols-2
+                "
+              >
+                {/* Password */}
+                <Field
+                  name="password"
+                  label="Password *"
+                  error={errors.password}
+                >
+                  <div className="relative">
+                    <input
+                      {...fieldProps("password")}
+                      className={`${inputClass} pr-12`}
+                      type={
+                        showPassword ? "text" : "password"
+                      }
+                      placeholder="Minimum 8 characters"
+                      autoComplete="new-password"
+                      required
+                    />
+
+                    <button
+                      type="button"
+                      aria-label={
+                        showPassword
+                          ? "Hide password"
+                          : "Show password"
+                      }
+                      aria-controls="password"
+                      onClick={() =>
+                        setShowPassword((prev) => !prev)
+                      }
+                      className="
+                        absolute inset-y-0 right-0
+                        grid w-12 place-items-center
+                        text-[var(--kh-muted)]
+                        hover:text-[var(--kh-accent)]
+                      "
+                    >
+                      <i
+                        aria-hidden="true"
+                        className={`fa-regular ${
+                          showPassword
+                            ? "fa-eye-slash"
+                            : "fa-eye"
+                        }`}
+                      />
+                    </button>
+                  </div>
+
+                  {/* Password strength */}
+                  {userData.password && (
+                    <div className="mt-1">
+                      <div
+                        className="flex gap-1"
+                        aria-hidden="true"
+                      >
+                        {[1, 2, 3, 4, 5].map((level) => (
+                          <div
+                            key={level}
+                            className={`
+                              h-1.5 flex-1 rounded-full
+                              transition-colors
+                              ${
+                                level <= passwordStrength
+                                  ? strengthColor
+                                  : "bg-[var(--kh-line)]"
+                              }
+                            `}
+                          />
+                        ))}
                       </div>
 
-                      {/* Input Field */}
-                      <input
-                        type={inputType}
-                        name={name}
-                        id={name}
-                        maxLength={name === "phone" ? 10 : undefined}
-                        required={["firstName","lastName","email","phone","password","confirmPassword"].includes(name)}
-                        onInput={name === "phone" ? (e: React.FormEvent<HTMLInputElement>) => { e.currentTarget.value = e.currentTarget.value.replace(/[^0-9]/g, ""); } : undefined}
-                        className={`block w-full pl-10 pr-10 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700/50 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500/50 focus:border-red-500 transition duration-150`}
-                      />
-
-                      {/* Password Toggle Icon (Right Side) */}
-                      {isPassword && (
-                        <div className="absolute inset-y-0 right-0 pr-3 flex items-center">
-                          <button
-                            type="button"
-                            onClick={() => name === "password" ? setShowPassword(!showPassword) : setShowConfirmPassword(!showConfirmPassword)}
-                            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 focus:outline-none"
-                          >
-                             <i className={`fa-solid ${
-                               (name === "password" ? showPassword : showConfirmPassword) 
-                               ? 'fa-eye-slash' 
-                               : 'fa-eye'
-                             }`}></i>
-                          </button>
-                        </div>
-                      )}
+                      <p
+                        className="
+                          mt-2 text-xs
+                          text-[var(--kh-muted)]
+                        "
+                        role="status"
+                      >
+                        Password strength: {strengthLabel}
+                      </p>
                     </div>
+                  )}
+                </Field>
 
-                  </div>
-                );
-              })}
-
-              {/* Submit Button Area */}
-              <div className="md:col-span-2 mt-4">
-                <button
-                  type="submit"
-                  
-                  className="kh-auth-submit w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all duration-200 transform active:scale-[0.99]"
+                {/* Confirm password */}
+                <Field
+                  name="confirmPassword"
+                  label="Confirm password *"
+                  error={errors.confirmPassword}
                 >
-                  Register
-                </button>
+                  <div className="relative">
+                    <input
+                      {...fieldProps("confirmPassword")}
+                      className={`${inputClass} pr-12`}
+                      type={
+                        showConfirmPassword
+                          ? "text"
+                          : "password"
+                      }
+                      placeholder="Repeat your password"
+                      autoComplete="new-password"
+                      required
+                    />
 
-                <p className="text-sm text-gray-500 dark:text-gray-400 text-center mt-6">
-                  Already have an account?{" "}
-                  <Link href="/login" className="font-medium text-red-600 hover:text-red-500 dark:text-red-400 hover:underline transition-colors">
-                    Login here
-                  </Link>
-                </p>
+                    <button
+                      type="button"
+                      aria-label={
+                        showConfirmPassword
+                          ? "Hide confirmation password"
+                          : "Show confirmation password"
+                      }
+                      aria-controls="confirmPassword"
+                      onClick={() =>
+                        setShowConfirmPassword(
+                          (prev) => !prev
+                        )
+                      }
+                      className="
+                        absolute inset-y-0 right-0
+                        grid w-12 place-items-center
+                        text-[var(--kh-muted)]
+                        hover:text-[var(--kh-accent)]
+                      "
+                    >
+                      <i
+                        aria-hidden="true"
+                        className={`fa-regular ${
+                          showConfirmPassword
+                            ? "fa-eye-slash"
+                            : "fa-eye"
+                        }`}
+                      />
+                    </button>
+                  </div>
+                </Field>
+              </div>
+            </section>
+
+            {/* Consent */}
+            <div>
+              <div
+                className="
+                  flex items-start gap-3
+                  rounded-xl border
+                  border-[var(--kh-line)]
+                  bg-[var(--kh-bg)] p-4
+                "
+              >
+                <input
+                  type="checkbox"
+                  id="consent"
+                  name="consent"
+                  checked={userData.consent}
+                  onChange={handleConsent}
+                  aria-invalid={Boolean(errors.consent)}
+                  aria-describedby={
+                    errors.consent
+                      ? "consent-error"
+                      : undefined
+                  }
+                  required
+                  className="
+                    mt-1 size-4 shrink-0
+                    cursor-pointer
+                    accent-[var(--kh-accent)]
+                  "
+                />
+
+                <div>
+                  <label
+                    htmlFor="consent"
+                    className="
+                      cursor-pointer text-sm
+                      font-medium leading-relaxed
+                    "
+                  >
+                    I agree to the Terms and Privacy Policy.
+                  </label>
+
+                  <p
+                    className="
+                      mt-1 text-xs leading-relaxed
+                      text-[var(--kh-muted)]
+                    "
+                  >
+                    Read our{" "}
+                    <Link
+                      href="/terms"
+                      className="
+                        font-medium
+                        text-[var(--kh-accent)]
+                        underline
+                      "
+                    >
+                      Terms of Service
+                    </Link>
+                    {" "}and{" "}
+                    <Link
+                      href="/privacy"
+                      className="
+                        font-medium
+                        text-[var(--kh-accent)]
+                        underline
+                      "
+                    >
+                      Privacy Policy
+                    </Link>.
+                  </p>
+                </div>
               </div>
 
-        </form>
-      </div>
-    </div>
-  );
-};
+              {errors.consent && (
+                <p
+                  id="consent-error"
+                  role="alert"
+                  className={`${errorClass} mt-2`}
+                >
+                  {errors.consent}
+                </p>
+              )}
+            </div>
 
-export default Register;
+            {/* Validation message */}
+            {message && (
+              <div
+                role="status"
+                className="
+                  rounded-xl border
+                  border-[var(--kh-line)]
+                  bg-[var(--kh-soft)]
+                  p-4 text-sm
+                "
+              >
+                {message}
+              </div>
+            )}
+
+            {/* Submit button */}
+            <button
+              type="submit"
+              className="
+                flex min-h-12 w-full items-center
+                justify-center gap-3 rounded-xl
+                bg-[var(--kh-button)]
+                px-6 py-3.5
+                text-sm font-semibold
+                text-[var(--kh-button-text)]
+                transition-colors
+                hover:bg-[var(--kh-accent-bg)]
+                hover:text-[var(--kh-accent-text)]
+                active:scale-[0.99]
+                disabled:cursor-not-allowed
+                disabled:opacity-60
+              "
+            >
+              Create account
+
+              <i
+                className="fa-solid fa-arrow-right"
+                aria-hidden="true"
+              />
+            </button>
+
+            <p
+              className="
+                text-center text-sm
+                text-[var(--kh-muted)]
+              "
+            >
+              Already have an account?{" "}
+              <Link
+                href="/login"
+                className="
+                  font-semibold
+                  text-[var(--kh-accent)]
+                  hover:underline
+                "
+              >
+                Sign in
+              </Link>
+            </p>
+          </form>
+        </section>
+      </div>
+    </main>
+  );
+}

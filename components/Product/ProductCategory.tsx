@@ -1,12 +1,15 @@
 "use client";
-import React, { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "@/components/ui/StoreLink";
+import Image from "next/image";
+import { Menu } from "@/utils/menu-data";
+import { useDialogFocus } from "@/lib/use-dialog-focus";
 import type { Product } from "@/types/product";
 import ProductCard from "./ProductCard";
 import InnerBanner from "../../common/InnerBanner";
 import { displayPrice, filterAndSort, pageNumbers, prettyCategory } from "../../utils/catalog";
 
-const PAGE_SIZE = 9;
+const PAGE_SIZE = 12;
 const formatINR = (value: number) => "₹" + Math.round(value).toLocaleString("en-IN");
 
 const ProductCategory = ({ Category, products }: { Category: string; products: Product[] }) => {
@@ -16,6 +19,9 @@ const ProductCategory = ({ Category, products }: { Category: string; products: P
   const [sort, setSort] = useState("featured");
   const [page, setPage] = useState(1);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const filterRef = useRef<HTMLElement>(null);
+  const closeFilter = useCallback(() => setMobileFilterOpen(false), []);
+  useDialogFocus(mobileFilterOpen, filterRef, closeFilter);
 
   useEffect(() => {
     if (!mobileFilterOpen) return;
@@ -75,18 +81,18 @@ const ProductCategory = ({ Category, products }: { Category: string; products: P
         </div>
       </div>
       <div className="kh-filter-note"><i className="fa-regular fa-circle-question" aria-hidden="true"/>
-        <span>Ratings and prices are drawn from the demo product catalogue.</span></div>
+        <span>Ratings from the product catalogue.</span></div>
     </>
   );
 
   return (
     <div className="kh-page kh-listing kh-premium-listing">
-      <InnerBanner title={prettyCategory(Category)} />
-      <div className="container mx-auto px-5 kh-listing-inner">
+      <InnerBanner title={prettyCategory(Category)} headingLevel={2} />
+      <div className="container mx-auto kh-listing-inner">
+        <section className="kh-collection-banner" aria-labelledby="collection-title"><div><span className="kh-edit-label">THE COLLECTION</span><h1 id="collection-title">{prettyCategory(Category)}</h1><p>Browse the collection and find your favourites.</p></div>{products[0] && <Image src={products[0].thumbnail} width={360} height={180} sizes="(max-width: 640px) 40vw, 280px" alt="" />}</section>
+        <nav className="kh-collection-tabs" aria-label="Related categories">{(Menu.find(group => group.sub.includes(Category))?.sub ?? [Category]).map(slug => <Link key={slug} href={"/productCategory/" + slug} aria-current={slug === Category ? "page" : undefined}>{prettyCategory(slug)}</Link>)}</nav>
         <div className="kh-listing-heading" id="kh-catalog-results">
           <div>
-            <p className="kh-kicker">THE COLLECTION / {prettyCategory(Category)}</p>
-            <h2>Find something <em>worth keeping.</em></h2>
             <p>{`${filtered.length} ${filtered.length === 1 ? "product" : "products"} in this collection`}</p>
           </div>
           <div className="kh-listing-tools">
@@ -108,15 +114,14 @@ const ProductCategory = ({ Category, products }: { Category: string; products: P
         <div className="kh-catalog-layout">
           <aside className="kh-filter-sidebar" aria-label="Product filters">
             <div className="kh-filter-card">
-              <div className="kh-filter-head"><strong>Refine your picks</strong>
+              <div className="kh-filter-head"><strong>Filters</strong>
                 {hasFilter && <button type="button" onClick={resetFilters}>Reset</button>}
               </div>
               {filterContent}
             </div>
             <div className="kh-filter-help">
               <i className="fa-solid fa-arrow-up-right-dots" aria-hidden="true"/>
-              <strong>Explore at your pace.</strong>
-              <span>Products, cart and payment are part of a demonstration experience.</span>
+
             </div>
           </aside>
 
@@ -169,8 +174,8 @@ const ProductCategory = ({ Category, products }: { Category: string; products: P
         <div className="kh-sheet-backdrop" role="presentation" onMouseDown={event => {
           if (event.target === event.currentTarget) setMobileFilterOpen(false);
         }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="kh-filter-sheet-title" className="kh-filter-sheet">
-            <div className="kh-sheet-head"><h2 id="kh-filter-sheet-title">Refine collection</h2>
+          <section ref={filterRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="kh-filter-sheet-title" className="kh-filter-sheet">
+            <div className="kh-sheet-head"><h2 id="kh-filter-sheet-title">Filters</h2>
               <button type="button" aria-label="Close filters" onClick={() => setMobileFilterOpen(false)}><i className="fa-solid fa-xmark" aria-hidden="true"/></button></div>
             <div className="kh-sheet-body">{filterContent}</div>
             <div className="kh-sheet-footer">

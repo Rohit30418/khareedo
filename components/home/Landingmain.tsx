@@ -1,94 +1,88 @@
 "use client";
-import React, { useState, type ReactNode } from "react";
-import Link from "next/link";
+import { useEffect, useState, type ReactNode } from "react";
+import Link from "@/components/ui/StoreLink";
 import Image from "next/image";
 import { slugify } from "@/features/Slugify";
 import { displayPrice } from "@/utils/catalog";
 import type { Product } from "@/types/product";
 
-// Keep the original 3D control visible; restore its viewer after the React 19 compatibility check.
-const productPath = (product: Product | null) =>
-  product ? `/${slugify(product.category)}/${slugify(product.title)}/${btoa(String(product.id)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "")}`
-    : "/productCategory/mobile-accessories";
+const productPath = (product: Product) => `/${slugify(product.category)}/${slugify(product.title)}/${btoa(String(product.id)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "")}`;
+const INTERVAL_MS = 5000;
 
-export const LandingMain = ({ products, children }: { products: Product[]; children: ReactNode }) => {
+export function LandingMain({ products, children }: { products: Product[]; children: ReactNode }) {
   const featured = products.slice(0, 5);
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const product = featured.length ? featured[selectedIndex % featured.length] : null;
-  const imageSource = product?.images?.[0] || product?.thumbnail || "/images/headphone.png";
+  const count = featured.length;
+  const [index, setIndex] = useState(0);
+  const [previous, setPrevious] = useState<number | null>(null);
+  const [ready, setReady] = useState<Set<number>>(() => new Set());
+  const [failed, setFailed] = useState<Set<number>>(() => new Set());
+  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [pageVisible, setPageVisible] = useState(true);
+  const active = count ? index % count : 0;
+  const next = count ? (active + 1) % count : 0;
+  const activeReady = ready.has(active);
+  const shown = activeReady || previous === null ? active : previous;
+  const product = featured[shown];
+  const rotating = count > 1 && !paused && !hovered && !focused && !reducedMotion && pageVisible;
 
-  const changeProduct = (delta: number) => {
-    if (featured.length < 2) return;
-    setSelectedIndex(current => (current + delta + featured.length) % featured.length);
-  };
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReducedMotion(media.matches);
+    const visibility = () => setPageVisible(!document.hidden);
+    sync(); visibility();
+    media.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", visibility);
+    return () => { media.removeEventListener("change", sync); document.removeEventListener("visibilitychange", visibility); };
+  }, []);
 
+  // Wait for the next image before rotating. Never interrupt a shopper using the controls.
+  useEffect(() => {
+    if (!rotating || !activeReady || !ready.has(next)) return;
+    const timer = window.setTimeout(() => { setPrevious(active); setIndex(next); }, INTERVAL_MS);
+    return () => window.clearTimeout(timer);
+  }, [rotating, activeReady, active, next, ready]);
 
-  return (
-    <div className="kh-home kh-experience-home">
-      <section className="kh-wow-hero" aria-labelledby="kh-wow-heading">
-        <div className="kh-wow-noise" aria-hidden="true"/>
-        <div className="container mx-auto px-5 kh-wow-container">
-          <div className="kh-wow-eyebrow">
-            <span className="kh-wow-eyebrow-line" aria-hidden="true"/>
-            KHAREEDO / THE GOOD STUFF, IN ONE PLACE
-          </div>
-          <div className="kh-wow-grid">
-            <div className="kh-wow-copy">
-              <h1 id="kh-wow-heading">
-                Everyday finds.<br/><em>Extraordinary</em><br/>little details<span className="kh-wow-dot">.</span>
-              </h1>
-              <p className="kh-wow-lede">The things you use every day deserve a little more thought. Discover curated tech, home and lifestyle collections in a shopping experience designed around you.</p>
-              <div className="kh-wow-actions">
-                <Link href="/productCategory/mobile-accessories" className="kh-wow-cta">
-                  Explore the collection <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"/>
-                </Link>
-                <button className="kh-wow-ghost" type="button" disabled title="3D viewer will be restored after the React 19 dependency and model check">
-                  <span><i className="fa-solid fa-cube" aria-hidden="true"/></span> View in 3D
-                </button>
-              </div>
-              <div className="kh-wow-proof" aria-label="Demo experience features">
-                <span><i className="fa-solid fa-check" aria-hidden="true"/> Real product catalogue</span>
-                <span><i className="fa-solid fa-check" aria-hidden="true"/> Interactive browsing</span>
-                <span><i className="fa-solid fa-check" aria-hidden="true"/> Demo checkout</span>
-              </div>
-            </div>
-            <div className="kh-wow-stage">
-              <div className="kh-wow-stage-halo" aria-hidden="true">
-                <span className="kh-wow-ring kh-wow-ring-one"/>
-                <span className="kh-wow-ring kh-wow-ring-two"/>
-              </div>
-              <div className="kh-wow-stage-tag"><span className="kh-wow-live-dot"/> THE EDIT / 01</div>
-              <div className="kh-wow-object-wrap" key={product?.id || "fallback"}>
-                <Image src={imageSource} alt={product?.title || "Featured headphones"} width={570} height={570} sizes="(max-width: 768px) 90vw, 570px" fetchPriority="high" className="kh-wow-image"/>
-              </div>
-              <div className="kh-wow-floating-note" aria-hidden="true"><i className="fa-solid fa-star"/> GOOD DESIGN / GOOD FINDS</div>
-              <div className="kh-wow-product-bar">
-                <div className="kh-wow-product-info" aria-live="polite" aria-atomic="true">
-                  <span>IN THE SPOTLIGHT</span>
-                  <strong>{product?.title || "Explore audio essentials"}</strong>
-                  {product && <small>₹{displayPrice(product).toLocaleString("en-IN")}</small>}
-                </div>
-                <div className="kh-wow-controls">
-                  {product && <Link href={productPath(product)} aria-label={"View " + product.title} title="View product">
-                    <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"/>
-                  </Link>}
-                  <button type="button" disabled={featured.length < 2} aria-label="Previous featured product" onClick={() => changeProduct(-1)}><i className="fa-solid fa-arrow-left" aria-hidden="true"/></button>
-                  <button type="button" disabled={featured.length < 2} aria-label="Next featured product" onClick={() => changeProduct(1)}><i className="fa-solid fa-arrow-right" aria-hidden="true"/></button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="kh-wow-footer-row">
-            <span>DISCOVER / EXPLORE / ENJOY</span>
-            <a href="#kh-categories-title">Explore collections <i className="fa-solid fa-arrow-down" aria-hidden="true"/></a>
-            <span>A SHOPPING EXPERIENCE BY ROHIT PANT</span>
-          </div>
+  function markReady(i: number) {
+    setReady(items => items.has(i) ? items : new Set([...items, i]));
+  }
+  function move(delta: number) {
+    if (count < 2) return;
+    setPrevious(shown);
+    setIndex((shown + delta + count) % count);
+  }
+  return <>
+    <section className="kh-edit-hero container mx-auto px-5" aria-labelledby="home-title">
+      <div className="kh-edit-copy">
+        <p className="kh-edit-label">THE TECH EDIT</p>
+        <h1 id="home-title">Everyday tech.<br/><span>Better finds.</span></h1>
+        <p>Find mobile accessories and everyday electronics for work, travel and home.</p>
+        <Link href="/productCategory/mobile-accessories" className="kh-pill kh-pill-primary">Shop tech essentials <span aria-hidden="true">↗</span></Link>
+      </div>
+      <div className="kh-edit-visual" role="region" aria-roledescription="carousel" aria-label="Featured products" onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)} onFocusCapture={()=>setFocused(true)} onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setFocused(false);}}>
+        <div className="kh-edit-image kh-hero-carousel">
+          {count ? featured.map((item,i) => {
+            // Keep the visible and outgoing slides, and warm only the next image after the current one loads.
+            if (i !== active && i !== previous && !(activeReady && i === next)) return null;
+            return <div key={item.id} className={"kh-hero-slide" + (i === shown ? " is-active" : "")} aria-hidden={i !== shown}>
+              {failed.has(i) ? <span className="kh-hero-image-fallback">{item.title}</span> : <Image src={item.images?.[0] || item.thumbnail} alt={item.title} fill sizes="(max-width: 640px) 92vw, 50vw" preload={i===0 && active===0 && previous===null} loading={i===0 && active===0 && previous===null ? undefined : "eager"} className="kh-hero-slide-photo" onLoad={()=>markReady(i)} onError={()=>{setFailed(items=>new Set([...items,i]));markReady(i);}}/>}
+            </div>;
+          }) : <div className="kh-hero-image-fallback">Explore accessories</div>}
         </div>
-      </section>
-
-      {children}
-
-
-    </div>
-  );
-};
+        <div className="kh-edit-caption">
+          <div className="kh-hero-caption-text" aria-live={rotating ? "off" : "polite"}><span className="kh-edit-label">FEATURED{count ? " / " + String(shown+1).padStart(2,"0") : ""}</span>
+            {product ? <Link href={productPath(product)}><strong>{product.title}</strong><span>₹{displayPrice(product).toLocaleString("en-IN")}</span></Link> : <strong>Explore accessories</strong>}
+          </div>
+          {count > 1 && <div className="kh-edit-controls">
+            {!reducedMotion && <button type="button" className="kh-hero-pause" onClick={()=>setPaused(value=>!value)} aria-label={paused ? "Play featured slideshow" : "Pause featured slideshow"}><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="currentColor">{paused ? <path d="M8 5v14l11-7Z"/> : <path d="M8 5h3v14H8zM14 5h3v14h-3z"/>}</svg></button>}
+            <button type="button" onClick={()=>move(-1)} aria-label="Previous featured product">←</button>
+            <button type="button" onClick={()=>move(1)} aria-label="Next featured product">→</button>
+          </div>}
+        </div>
+      </div>
+    </section>
+    {children}
+  </>;
+}

@@ -1,13 +1,25 @@
 @import "tailwindcss";
-@theme {
-  --color-brandOrange: #6c4ff4;
-  --color-lightBg: #F7F8FC;
-  --color-darkBg: #151526;
-  --color-lightText: #1E293B;
-  --color-darkText: #F1F5F9;
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@theme inline {
+  --color-brandOrange: var(--kh-accent);
+  --color-lightBg: var(--kh-bg);
+  --color-darkBg: var(--kh-bg);
+  --color-lightText: var(--kh-ink);
+  --color-darkText: var(--kh-ink);
+  --color-shop-bg: var(--kh-bg);
+  --color-shop-paper: var(--kh-paper);
+  --color-shop-ink: var(--kh-ink);
+  --color-shop-muted: var(--kh-muted);
+  --color-shop-line: var(--kh-line);
+  --color-shop-soft: var(--kh-soft);
+  --color-shop-photo: var(--kh-photo);
+  --color-shop-accent: var(--kh-accent);
+  --color-shop-action: var(--kh-button);
+  --color-shop-on-action: var(--kh-button-text);
+  --color-shop-success: var(--kh-success);
+  --color-shop-success-bg: var(--kh-success-bg);
+  --color-shop-danger: var(--kh-danger);
+  --color-shop-danger-bg: var(--kh-danger-bg);
 }
 :root { color-scheme: light; }
-body { background: #fff; color: #171717; font-family: var(--font-geist-sans), Arial, sans-serif; }
-
-@keyframes khHeadingIn { from { transform: translateY(40px); opacity: 0; filter: blur(10px); } to { transform: translateY(0); opacity: 1; filter: blur(0); } }
-@media (prefers-reduced-motion: reduce) { .word { animation: none !important; } }
+:root[data-theme="dark"] { color-scheme: dark; }

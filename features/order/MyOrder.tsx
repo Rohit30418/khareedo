@@ -2,9 +2,10 @@
 import React from "react";
 import { useAppSelector } from "@/store/hooks";
 import type { CartItem } from "@/types/cart";
-import Link from "next/link";
+import Link from "@/components/ui/StoreLink";
 import InnerBanner from "../../common/InnerBanner";
 import { displayPrice } from "../../utils/catalog";
+import { ProductGridSkeleton } from "@/components/ui/StorefrontSkeleton";
 
 const formatDate = (date: string) => {
   try {
@@ -15,14 +16,7 @@ const formatDate = (date: string) => {
   }
 };
 
-const OrderSkeleton = () => (
-  <div className="kh-order-grid" aria-label="Loading your orders">
-    {[1,2,3].map(i => <div className="kh-order-card kh-order-skeleton" key={i}>
-      <span className="kh-order-skeleton-img"/>
-      <span className="kh-order-skeleton-lines"><i/><i/><i/></span>
-    </div>)}
-  </div>
-);
+const OrderSkeleton = () => <ProductGridSkeleton count={3} label="Loading your orders" className="kh-order-grid"/>;
 
 const MyOrder = () => {
   const {myOrder:rawOrders = [], ordersLoading, ordersError} = useAppSelector(state => state.user);
@@ -35,9 +29,7 @@ const MyOrder = () => {
       <div className="container mx-auto px-5 kh-order-page">
         <div className="kh-order-page-head">
           <div>
-            <span className="kh-kicker">ACCOUNT / ORDER HISTORY</span>
-            <h1>Every choice, <em>in one place.</em></h1>
-            <p>Review the purchases recorded while exploring the Khareedo demo.</p>
+            <h2 className="text-lg font-semibold">Order history</h2>
           </div>
           <Link href="/productCategory/mobile-accessories" className="kh-pill kh-pill-outline">Keep exploring <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"/></Link>
         </div>
@@ -57,9 +49,8 @@ const MyOrder = () => {
         ) : !orders.length ? (
           <div className="kh-order-empty">
             <span className="kh-order-empty-symbol"><i className="fa-solid fa-bag-shopping" aria-hidden="true"/></span>
-            <span className="kh-order-empty-kicker">YOUR FIRST FIND IS WAITING</span>
-            <h2>No demo orders yet.</h2>
-            <p>Order history will be connected when the backend is ready. No orders are submitted in this frontend preview.</p>
+            <h2>No orders yet.</h2>
+            <p>No orders have been placed.</p>
             <Link href="/productCategory/mobile-accessories" className="kh-pill kh-pill-primary">Explore the catalogue <i className="fa-solid fa-arrow-right" aria-hidden="true"/></Link>
           </div>
         ) : (
