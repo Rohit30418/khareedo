@@ -1,13 +1,23 @@
 "use client";
-import React, { useEffect, useState, type ReactNode } from 'react';
+import React, { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import Image from 'next/image';
 import WishlistButton from './WishlistButton';
 import { toast } from '@/lib/toast';
-import { addGuestCartItem } from '@/lib/guest-cart';
+import { getGuestCartItemQuantity, setGuestCartItemQuantity } from '@/lib/guest-cart';
+import { CART_UPDATED_EVENT } from '@/lib/cart-count';
 import type { Product } from '@/types/product';
 import Heading from '@/common/Heading';
 import InnerBanner from '@/common/InnerBanner';
 import { useAddItem } from '@/hooks/useAddItem';
+
+function subscribeCartUpdates(onStoreChange: () => void) {
+  window.addEventListener(CART_UPDATED_EVENT, onStoreChange);
+  window.addEventListener("storage", onStoreChange);
+  return () => {
+    window.removeEventListener(CART_UPDATED_EVENT, onStoreChange);
+    window.removeEventListener("storage", onStoreChange);
+  };
+}
 const TabButton = ({ active, label, onClick }: { active: boolean; label: string; onClick: () => void }) => (
   <button type="button" aria-pressed={active}
     onClick={onClick}
@@ -25,11 +35,31 @@ const TabButton = ({ active, label, onClick }: { active: boolean; label: string;
   </button>
 );
 
-const AboutProduct = ({ product: data, children }: { product: Product; children: ReactNode }) => {
+const AboutProduct = ({
+  product: data,
+  initialCartQty = null,
+  children,
+}: {
+  product: Product;
+  initialCartQty?: number | null;
+  children: ReactNode;
+}) => {
   const [selectedImage, setSelectedImage] = useState<string>(data.thumbnail);
   const [activeTab, setActiveTab] = useState('desc');
-  const [qty, setQty] = useState(1);
-  const {addItem,loading}=useAddItem()
+  const [savedQty, setSavedQty] = useState<number | null>(initialCartQty);
+  const [editedQty, setEditedQty] = useState<number | null>(null);
+  const { setItemQuantity, loading } = useAddItem();
+
+  const guestCartQty = useSyncExternalStore(
+    subscribeCartUpdates,
+    () => (initialCartQty === null ? getGuestCartItemQuantity(data.id) : 0),
+    () => 0
+  );
+
+  const currentCartQty = initialCartQty === null ? guestCartQty : (savedQty ?? 0);
+  const qty = editedQty ?? (currentCartQty > 0 ? currentCartQty : 1);
+  const maxQty = Math.min(99, Math.max(5, currentCartQty));
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [data.id]);
@@ -41,14 +71,36 @@ const AboutProduct = ({ product: data, children }: { product: Product; children:
   const originalPrice = originalInr.toLocaleString('en-IN');
 
   const addToCart = async () => {
+    if (loading) return;
+    const targetQty = Math.min(99, Math.max(1, qty));
+    const wasInCart = currentCartQty > 0;
+
     try {
-      const added = await addItem(data.id);
-      if (added) {
-        toast.success("item is added");
-        return;
+      if (initialCartQty !== null) {
+        const result = await setItemQuantity(data.id, targetQty);
+        if (result.ok) {
+          setSavedQty(targetQty);
+          setEditedQty(targetQty);
+          toast.success(
+            wasInCart
+              ? `Cart updated to ${targetQty}`
+              : `Added ${targetQty} to your cart`
+          );
+          return;
+        }
+        if (!result.unauthorized) {
+          toast.error(result.message || "item could not added");
+          return;
+        }
       }
-      addGuestCartItem(data, qty);
-      toast.success("Added to your cart");
+
+      setGuestCartItemQuantity(data, targetQty);
+      setEditedQty(targetQty);
+      toast.success(
+        wasInCart
+          ? `Cart updated to ${targetQty}`
+          : `Added ${targetQty} to your cart`
+      );
     } catch {
       toast.error("item could not added");
     }
@@ -142,23 +194,28 @@ const AboutProduct = ({ product: data, children }: { product: Product; children:
                 </div>
 
                 {/* Controls (Qty + Actions) */}
-                <div className="kh-product-actions flex flex-col sm:flex-row gap-4">
-                   {/* Qty Selector */}
-                   <div className="flex items-center bg-shop-paper rounded-xl px-2 md:px-4 h-14 w-full sm:w-auto border border-shop-line">
-                      <button type="button" aria-label="Decrease quantity" disabled={qty <= 1} onClick={() => setQty(q => Math.max(1, q - 1))} className="text-shop-muted hover:text-shop-accent px-3 py-2 text-lg"><i className="fa-solid fa-minus"></i></button>
-                      <span className="flex-1 text-center font-bold text-xl w-12">{qty}</span>
-                      <button type="button" aria-label="Increase quantity" disabled={qty >= 5} onClick={() => setQty(q => Math.min(5, q + 1))} className="text-shop-muted hover:text-shop-accent px-3 py-2 text-lg"><i className="fa-solid fa-plus"></i></button>
-                   </div>
+                <div className="space-y-2">
+                  <div className="kh-product-actions flex flex-col sm:flex-row gap-4">
+                     {/* Qty Selector */}
+                     <div className="flex items-center bg-shop-paper rounded-xl px-2 md:px-4 h-14 w-full sm:w-auto border border-shop-line">
+                        <button type="button" aria-label="Decrease quantity" disabled={qty <= 1 || loading} onClick={() => setEditedQty(Math.max(1, qty - 1))} className="text-shop-muted hover:text-shop-accent disabled:opacity-40 px-3 py-2 text-lg"><i className="fa-solid fa-minus"></i></button>
+                        <span className="flex-1 text-center font-bold text-xl w-12" aria-live="polite" aria-label={`Selected quantity ${qty}`}>{qty}</span>
+                        <button type="button" aria-label="Increase quantity" disabled={qty >= maxQty || loading} onClick={() => setEditedQty(Math.min(maxQty, qty + 1))} className="text-shop-muted hover:text-shop-accent disabled:opacity-40 px-3 py-2 text-lg"><i className="fa-solid fa-plus"></i></button>
+                     </div>
 
-                   <WishlistButton product={data} />
-                   {/* Add To Cart */}
-                   <button type="button" onClick={addToCart} className="kh-add-bag flex-1 bg-shop-action py-4 text-shop-on-action font-bold text-lg h-14 rounded-xl  transition-all transform active:scale-[0.98] flex items-center justify-center gap-2">
-                    {loading?"adding..." :<>
-                     <i className="fa-solid fa-cart-shopping"></i>
-                     Add to Cart</>}
-                   </button>
-                   
-
+                     <WishlistButton product={data} />
+                     {/* Add To Cart */}
+                     <button type="button" disabled={loading} aria-busy={loading} onClick={addToCart} className="kh-add-bag flex-1 bg-shop-action py-4 text-shop-on-action font-bold text-lg h-14 rounded-xl transition-all transform active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-60">
+                      {loading ? "updating..." : <>
+                       <i className="fa-solid fa-cart-shopping"></i>
+                       Add to Cart</>}
+                     </button>
+                  </div>
+                  {currentCartQty > 0 && (
+                    <p className="text-sm text-shop-muted" role="status">
+                      In your bag: <span className="font-semibold text-shop-ink">{currentCartQty}</span>
+                    </p>
+                  )}
                 </div>
 
                 {/* --- TABBED CONTENT SECTION --- */}

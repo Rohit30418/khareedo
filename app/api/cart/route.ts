@@ -2,11 +2,19 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
+import { computeCartQuantity } from "@/lib/cart-count";
+import { isSameOriginRequest } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
 
 const cartSchema = z.object({
   productId: z.number().int().positive(),
+});
+
+const addCartSchema = z.object({
+  productId: z.number().int().positive(),
+  quantity: z.number().int().min(1).max(99).optional().default(1),
+  mode: z.enum(["increment", "set"]).optional().default("increment"),
 });
 
 const querySchema = z.object({
@@ -174,6 +182,13 @@ export async function DELETE(request: Request) {
 /* ------------------------------ POST ----------------------------- */
 export async function POST(request: Request) {
   try {
+    if (!isSameOriginRequest(request)) {
+      return NextResponse.json(
+        { success: false, message: "Forbidden origin" },
+        { status: 403 }
+      );
+    }
+
     const user = await getCurrentUser();
     if (!user) {
       return NextResponse.json(
@@ -183,25 +198,36 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json().catch(() => null);
-    const validate = cartSchema.safeParse(body);
+    const validate = addCartSchema.safeParse(body);
     if (!validate.success) {
       return NextResponse.json(
-        { success: false, message: "Invalid product ID" },
+        { success: false, message: "Invalid product ID or quantity" },
         { status: 400 }
       );
     }
 
-    const { productId } = validate.data;
+    const { productId, quantity, mode } = validate.data;
+
+    const existing = await prisma.cartItem.findUnique({
+      where: { userId_productId: { userId: user.id, productId } },
+    });
+
+    const nextQuantity = computeCartQuantity(
+      existing?.quantity ?? 0,
+      quantity,
+      mode,
+      99
+    );
 
     const cartItem = await prisma.cartItem.upsert({
       where: { userId_productId: { userId: user.id, productId } },
-      create: { userId: user.id, productId, quantity: 1 },
-      update: { quantity: { increment: 1 } },
+      create: { userId: user.id, productId, quantity: nextQuantity },
+      update: { quantity: nextQuantity },
     });
 
     return NextResponse.json({
       success: true,
-      message: "Product added to cart",
+      message: mode === "set" && existing ? "Cart item updated" : "Product added to cart",
       cartItem,
     });
   } catch (error) {

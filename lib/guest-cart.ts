@@ -1,6 +1,6 @@
 import type { CartItem } from "@/types/cart";
 import type { Product } from "@/types/product";
-import { notifyCartUpdated } from "@/lib/cart-count";
+import { computeCartQuantity, notifyCartUpdated, type CartUpdateMode } from "@/lib/cart-count";
 function isCartItem(item: unknown): item is CartItem {
   if (!item || typeof item !== "object" || Array.isArray(item)) return false;
   const value = item as Record<string, unknown>;
@@ -22,11 +22,50 @@ export function writeGuestCart(items: CartItem[]) {
   localStorage.setItem("cartItem", JSON.stringify(items));
   notifyCartUpdated();
 }
-export function addGuestCartItem(product: Product, quantity: number) {
-  const cartItem: CartItem = {
-    itemId: product.id, title: product.title, price: product.price,
-    discountPercentage: product.discountPercentage ?? 0, thumbnail: product.thumbnail,
-    quantity, status: "Placed", date: new Date().toISOString(), tempid: crypto.randomUUID(),
+export function getGuestCartItemQuantity(productId: number): number {
+  return readGuestCart()
+    .filter((item) => item.itemId === productId)
+    .reduce((sum, item) => sum + item.quantity, 0);
+}
+export function upsertGuestCartItems(
+  items: CartItem[],
+  product: Pick<Product, "id" | "title" | "price" | "discountPercentage" | "thumbnail">,
+  quantity: number,
+  mode: CartUpdateMode = "increment",
+  createTempId: () => string = () => crypto.randomUUID()
+): CartItem[] {
+  const existingMatches = items.filter((item) => item.itemId === product.id);
+  const existingQty = existingMatches.reduce((sum, item) => sum + item.quantity, 0);
+  const nextQty = computeCartQuantity(existingQty, quantity, mode, 99);
+  const updatedItem: CartItem = {
+    itemId: product.id,
+    title: product.title,
+    price: product.price,
+    discountPercentage: product.discountPercentage ?? 0,
+    thumbnail: product.thumbnail,
+    quantity: nextQty,
+    status: existingMatches[0]?.status ?? "Placed",
+    date: existingMatches[0]?.date ?? new Date().toISOString(),
+    tempid: existingMatches[0]?.tempid ?? createTempId(),
   };
-  writeGuestCart([...readGuestCart(), cartItem]);
+
+  if (existingMatches.length === 0) {
+    return [...items, updatedItem];
+  }
+
+  let replaced = false;
+  return items.flatMap((item) => {
+    if (item.itemId !== product.id) return [item];
+    if (!replaced) {
+      replaced = true;
+      return [updatedItem];
+    }
+    return [];
+  });
+}
+export function addGuestCartItem(product: Product, quantity: number) {
+  writeGuestCart(upsertGuestCartItems(readGuestCart(), product, quantity, "increment"));
+}
+export function setGuestCartItemQuantity(product: Product, quantity: number) {
+  writeGuestCart(upsertGuestCartItems(readGuestCart(), product, quantity, "set"));
 }

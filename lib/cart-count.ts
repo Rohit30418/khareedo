@@ -45,6 +45,21 @@ export function extractServerCartCount(payload: unknown): number {
   return 0;
 }
 
+export type CartUpdateMode = "increment" | "set";
+
+export function computeCartQuantity(
+  existingQuantity: number,
+  requestedQuantity: number,
+  mode: CartUpdateMode = "increment",
+  max: number = 99
+): number {
+  const safeMax = Math.max(1, Math.floor(max));
+  const existing = normalizeCartCount(existingQuantity);
+  const requested = Math.max(1, normalizeCartCount(requestedQuantity));
+  const next = mode === "set" ? requested : existing + requested;
+  return Math.min(safeMax, Math.max(1, next));
+}
+
 export function formatCartBadge(count: number): string | null {
   const normalized = normalizeCartCount(count);
   if (normalized <= 0) return null;
