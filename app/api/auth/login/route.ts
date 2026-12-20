@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { LoginSchema } from "@/validation/auth";
 import bcrypt from "bcryptjs";
 import { createSession } from "@/lib/session";
+import { isHttpsRequest } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
 
@@ -90,10 +91,11 @@ export async function POST(request: Request) {
     );
 
     // 9. Set HttpOnly authentication cookie
+    const isHttps = isHttpsRequest(request);
     response.cookies.set("kh_session", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      secure: isHttps,
+      sameSite: isHttps ? "none" : "lax",
       expires: expirationTime,
       path: "/",
     });

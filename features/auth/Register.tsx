@@ -12,6 +12,7 @@ import {
 
 import type { userType, errorType } from "@/types/register";
 import { useRegister } from "@/services/auth.service";
+import { useIsHydrated } from "@/hooks/useIsHydrated";
 const initialUserData: userType = {
   name: "",
   email: "",
@@ -122,6 +123,8 @@ export default function Register() {
 
  const { Register, loading, error }=useRegister();
  const route=useRouter();
+ const hydrated = useIsHydrated();
+ const loginHref = hydrated && typeof window !== "undefined" ? `/login${window.location.search}` : "/login";
   const [userData, setUserData] =
     useState<userType>(initialUserData);
 
@@ -269,7 +272,8 @@ export default function Register() {
    const{confirmPassword,...payload}=userData;
    const user= await Register(payload);
     if (user) {
-      route.push("/login")
+      const search = typeof window !== "undefined" ? window.location.search : "";
+      route.push(`/login${search}`);
     }
     setMessage(
       "Validation successful. Your account has been created"
@@ -934,7 +938,7 @@ export default function Register() {
 
             {/* Submit button */}
             <button
-              disabled={loading}
+              disabled={!hydrated || loading}
               type="submit"
               className="
                 flex min-h-12 w-full items-center
@@ -969,7 +973,7 @@ export default function Register() {
             >
               Already have an account?{" "}
               <Link
-                href="/login"
+                href={loginHref}
                 className="
                   font-semibold
                   text-[var(--kh-accent)]

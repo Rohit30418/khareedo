@@ -10,8 +10,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { toast } from "@/lib/toast";
 import { logoutUser } from "@/store/user-slice";
+import { clearWishlist } from "@/store/wishlist-slice";
 import { Menu } from "@/utils/menu-data";
 import { useCart } from "@/app/context/cartContext";
+import { useIsHydrated } from "@/hooks/useIsHydrated";
 
 interface HeaderProps {
   userInfo: {
@@ -31,8 +33,10 @@ const categories = [...new Set(Menu.flatMap(group => group.sub))];
 
 const Header = ({ userInfo }: HeaderProps) => {
   const isLoggedIn = Boolean(userInfo);
+  const hydrated = useIsHydrated();
   const dispatch = useAppDispatch();
-  const wishlistCount = useAppSelector(state => state.wishlist.length);
+  const storeWishlistCount = useAppSelector(state => state.wishlist.length);
+  const wishlistCount = hydrated ? storeWishlistCount : 0;
   const router = useRouter();
   const [navigationPending, startNavigation] = useTransition();
   const pathname = usePathname();
@@ -133,6 +137,7 @@ const Header = ({ userInfo }: HeaderProps) => {
 
       resetCartCount();
       dispatch(logoutUser()); // clear Redux user + myCart
+      dispatch(clearWishlist());
       setAccountOpen(false);
       setMobileOpen(false);
 

@@ -51,6 +51,7 @@ model User {
   sessions        Session[]
   addresses       Address[]
   cartItems       CartItem[]
+  wishlistItems   WishlistItem[]
   orders          Order[]
 
   createdAt       DateTime @default(now())
@@ -120,6 +121,24 @@ model CartItem {
 }
 
 // ==========================
+// WISHLIST
+// ==========================
+
+model WishlistItem {
+  id        String   @id @default(uuid())
+  userId    String
+  productId Int
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+  @@index([userId])
+  @@map("wishlist_items")
+}
+
+// ==========================
 // ORDER
 // ==========================
 
@@ -168,7 +187,6 @@ model OrderItem {
   subtotal    Decimal  @db.Decimal(10, 2)
 
   order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product     Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
 
   @@index([orderId])
   @@index([productId])

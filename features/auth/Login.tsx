@@ -2,7 +2,6 @@
 "use client";
 
 import Link from "@/components/ui/StoreLink";
-import { useRouter } from "next/navigation";
 import {
   useState,
   type ChangeEvent,
@@ -13,6 +12,8 @@ import type {
   loginType,
   LoginErrors,
 } from "@/types/login";
+import { isSafeCallbackUrl } from "@/lib/wishlist-utils";
+import { useIsHydrated } from "@/hooks/useIsHydrated";
 
 const initialCredentials: loginType = {
   email: "",
@@ -67,7 +68,8 @@ export default function Login() {
   const [apiError, setApiError] = useState("");
 
   const [success, setSuccess] = useState("");
-  const router=useRouter();
+  const hydrated = useIsHydrated();
+  const registerHref = hydrated && typeof window !== "undefined" ? `/register${window.location.search}` : "/register";
   const [showPassword, setShowPassword] =
     useState(false);
 
@@ -212,8 +214,9 @@ export default function Login() {
       setShowPassword(false);
       setErrors({});
 
-      router.push("/");
-      router.refresh();
+      const params = new URLSearchParams(window.location.search);
+      const target = isSafeCallbackUrl(params.get("callbackUrl"), "/");
+      window.location.assign(target);
 
       // Session management and redirection
       // will be implemented in the next stage.
@@ -576,7 +579,7 @@ export default function Login() {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={!hydrated || loading}
               aria-busy={loading}
               className="
                 flex min-h-12 w-full items-center
@@ -629,7 +632,7 @@ export default function Login() {
               New to Khareedo?{" "}
 
               <Link
-                href="/register"
+                href={registerHref}
                 className="
                   font-semibold
                   text-[var(--kh-accent)]

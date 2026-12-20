@@ -3,10 +3,11 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { hashToken } from "@/lib/session";
+import { isHttpsRequest } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get("kh_session")?.value;
@@ -26,10 +27,11 @@ export async function POST() {
       message: "Logged out successfully",
     });
 
+    const isHttps = isHttpsRequest(request);
     response.cookies.set("kh_session", "", {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      secure: isHttps,
+      sameSite: isHttps ? "none" : "lax",
       expires: new Date(0),
       path: "/",
     });

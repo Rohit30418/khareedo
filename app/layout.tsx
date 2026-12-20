@@ -29,7 +29,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
     <body className="min-h-full">
       <CartProvider isLoggedIn={Boolean(userInfo)} initialCount={0}>
-      <Providers>
+      <Providers isLoggedIn={Boolean(userInfo)}>
       <div className="kh-app-shell">
         <div className="kh-navigation-progress" role="status" aria-label="Loading page"><span aria-hidden="true"/><span className="sr-only">Loading page</span></div>
         <a className="kh-skip-link" href="#main-content">Skip to main content</a>
