@@ -150,6 +150,7 @@ model Order {
 
   status          OrderStatus   @default(PENDING)
   paymentStatus   PaymentStatus @default(PENDING)
+  paymentMethod   String        @default("COD")
 
   // Shipping address snapshot
   shippingName    String
@@ -176,17 +177,18 @@ model Order {
 // ==========================
 
 model OrderItem {
-  id          String   @id @default(uuid())
-  orderId     String
-  productId   Int
+  id               String   @id @default(uuid())
+  orderId          String
+  productId        Int
 
   // Product details at purchase time
-  productName String
-  quantity    Int
-  unitPrice   Decimal  @db.Decimal(10, 2)
-  subtotal    Decimal  @db.Decimal(10, 2)
+  productName      String
+  productThumbnail String?
+  quantity         Int
+  unitPrice        Decimal  @db.Decimal(10, 2)
+  subtotal         Decimal  @db.Decimal(10, 2)
 
-  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order            Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId])
   @@index([productId])

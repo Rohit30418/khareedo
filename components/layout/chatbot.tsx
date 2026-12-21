@@ -5,6 +5,7 @@ import Link from "@/components/ui/StoreLink";
 import { displayPrice, prettyCategory } from "@/utils/catalog";
 import { slugify } from "@/features/Slugify";
 import type { Product } from "@/types/product";
+import { useIsHydrated } from "@/hooks/useIsHydrated";
 import ChatIcon from "./ChatIcon";
 
 const categoryKeywords = {
@@ -38,7 +39,7 @@ function productPath(product: Product) {
 }
 
 export default function Chatbot({ initiallyOpen = false }: { initiallyOpen?: boolean }) {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsHydrated();
   const [isOpen, setIsOpen] = useState(initiallyOpen);
   const [messages, setMessages] = useState<ChatMessage[]>([{ role: "bot", content: "What are you shopping for? I can help you find products and collections." }]);
   const [input, setInput] = useState("");
@@ -50,7 +51,7 @@ export default function Chatbot({ initiallyOpen = false }: { initiallyOpen?: boo
   const pending = useRef(false);
   const requestRef = useRef<AbortController | null>(null);
 
-  useEffect(() => { setMounted(true); return () => requestRef.current?.abort(); }, []);
+  useEffect(() => () => requestRef.current?.abort(), []);
   useEffect(() => {
     if (!mounted || !isOpen) return;
     // Avoid bringing up the mobile keyboard until the shopper taps the input.
@@ -85,7 +86,7 @@ export default function Chatbot({ initiallyOpen = false }: { initiallyOpen?: boo
     } else if (/\b(?:wishlist|saved|favourites|favorites)\b/.test(normalized)) {
       reply = {role:"bot",content:"Find your saved products here.",links:[{label:"Open wishlist",href:"/wishlist"}]};
     } else if (/\b(?:order|orders|delivery|shipping|payment|refund|return)\b/.test(normalized) && !category) {
-      reply = {role:"bot",content:"This store is a demonstration. Orders, payments and delivery are not processed.",links:[{label:"View orders",href:"/order"},{label:"Contact information",href:"/contact"}]};
+      reply = {role:"bot",content:"You can review your bag, place a demo order, and track or cancel orders from your orders page (no real payments are charged).",links:[{label:"View orders",href:"/order"},{label:"Open shopping bag",href:"/cart"}]};
     } else {
       const controller = new AbortController();
       requestRef.current = controller;

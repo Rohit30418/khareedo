@@ -127,7 +127,8 @@ const AboutProduct = ({
                   )}
                   <Image width={800} height={600} sizes="(max-width: 1024px) 100vw, 60vw"
                     src={selectedImage || data.thumbnail} 
-                    alt={data?.title} 
+                    alt={data?.title}
+                    loading="eager"
                     className="w-full h-full object-contain p-4 md:p-8  transition-transform duration-500 group-hover:scale-105"
                   />
                </div>
@@ -276,7 +277,7 @@ const AboutProduct = ({
                                    ))}
                                  </div>
                               </div>
-                              <p className="text-shop-ink text-base italic leading-relaxed">"{review.comment}"</p>
+                              <p className="text-shop-ink text-base italic leading-relaxed">&ldquo;{review.comment}&rdquo;</p>
                               <span className="text-sm text-shop-muted mt-2 block">{new Date(review.date).toLocaleDateString("en-IN", { timeZone: "UTC" })}</span>
                            </div>
                          ))}

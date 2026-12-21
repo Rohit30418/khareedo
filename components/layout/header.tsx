@@ -66,10 +66,13 @@ const Header = ({ userInfo }: HeaderProps) => {
 
   // Close everything on route change.
   useEffect(() => {
-    setMobileOpen(false);
-    setActiveGroup(null);
-    setAccountOpen(false);
-    setSearchActive(false);
+    const frameId = window.requestAnimationFrame(() => {
+      setMobileOpen(false);
+      setActiveGroup(null);
+      setAccountOpen(false);
+      setSearchActive(false);
+    });
+    return () => window.cancelAnimationFrame(frameId);
   }, [pathname]);
 
   // Lock body scroll while the mobile drawer is open.
@@ -161,7 +164,6 @@ const Header = ({ userInfo }: HeaderProps) => {
         type="search"
         autoComplete="off"
         aria-label="Search products"
-        aria-expanded={Boolean(searchActive && suggestions.length)}
         aria-controls={compact ? "kh-mobile-suggest" : "kh-desktop-suggest"}
         placeholder="Search products or collections..."
         value={query}
@@ -228,6 +230,9 @@ const Header = ({ userInfo }: HeaderProps) => {
                   <span>{isLoggedIn ? "Your account" : "Explore your account"}</span>
                   {isLoggedIn ? (
                     <>
+                      <Link href="/profile">
+                        My profile <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />
+                      </Link>
                       <Link href="/order">
                         Your orders <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />
                       </Link>
@@ -382,6 +387,16 @@ const Header = ({ userInfo }: HeaderProps) => {
               <Link href="/cart" onClick={() => setMobileOpen(false)}>
                 <i className="fa-solid fa-bag-shopping" aria-hidden="true" /> Bag ({cartCount})
               </Link>
+              {isLoggedIn && (
+                <>
+                  <Link href="/profile" onClick={() => setMobileOpen(false)}>
+                    Profile
+                  </Link>
+                  <Link href="/order" onClick={() => setMobileOpen(false)}>
+                    Orders
+                  </Link>
+                </>
+              )}
               {isLoggedIn ? (
                 <button type="button" onClick={logout}>
                   Sign out

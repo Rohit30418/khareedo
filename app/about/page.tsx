@@ -1,3 +1,42 @@
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "About Khareedo", description: "The story and technology behind the Khareedo portfolio storefront." };
-export default function InfoPage() { return <article className="kh-info"><h1>About Khareedo</h1><p>Khareedo is an independent e-commerce portfolio project developed by Rohit Pant. It began as a React storefront and was migrated to Next.js to explore server rendering, catalogue caching and accessible shopping interactions.</p><h2>What you can try</h2><p>Browse the public DummyJSON catalogue, search for products, compare prices and specifications, save favourites and use the browser-based shopping bag.</p><h2>What is not connected</h2><p>Khareedo does not accept orders or payments. Account and checkout screens are demonstrations, not live commerce services.</p><p><a href="https://github.com/Rohit30418/khareedo">View the project on GitHub</a>.</p></article>; }
+
+export const metadata: Metadata = {
+  title: "About Khareedo",
+  description: "The architecture and features behind the Khareedo full-stack storefront.",
+};
+
+export default function AboutPage() {
+  return (
+    <article className="kh-info">
+      <h1>About Khareedo</h1>
+      <p>
+        Khareedo is a full-stack e-commerce portfolio project built by Rohit Pant
+        with Next.js App Router, TypeScript, Tailwind CSS, Redux Toolkit, Zod, and
+        Prisma.
+      </p>
+      <h2>What you can try</h2>
+      <p>
+        Browse and filter the DummyJSON catalogue, search products, inspect
+        detailed product pages with live quantity updates, save items to your
+        wishlist, manage your shopping bag as a guest or signed-in shopper, place
+        demo orders with saved shipping addresses, track order progress, and
+        cancel eligible orders.
+      </p>
+      <h2>Demo checkout notice</h2>
+      <p>
+        Product listings and checkout are for demonstration purposes. No real
+        payments are charged and no physical shipments are dispatched.
+      </p>
+      <p>
+        <a
+          href="https://github.com/Rohit30418/khareedo"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          View the project on GitHub
+        </a>
+        .
+      </p>
+    </article>
+  );
+}

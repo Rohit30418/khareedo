@@ -4,12 +4,15 @@ import { useEffect } from "react";
 import Link from "@/components/ui/StoreLink";
 import { useAppSelector } from "@/store/hooks";
 import { useWishlist } from "@/hooks/useWishlist";
+import { useIsHydrated } from "@/hooks/useIsHydrated";
 import ProductCard from "./ProductCard";
 import InnerBanner from "@/common/InnerBanner";
 import { ProductGridSkeleton } from "@/components/ui/StorefrontSkeleton";
 
-export default function Wishlist() {
-  const products = useAppSelector((state) => state.wishlist);
+export default function Wishlist({ isLoggedIn = true }: { isLoggedIn?: boolean }) {
+  const isHydrated = useIsHydrated();
+  const storedProducts = useAppSelector((state) => state.wishlist);
+  const products = isHydrated ? storedProducts : [];
   const { isLoading, error, refreshWishlist, clearAll } = useWishlist();
 
   useEffect(() => {
@@ -20,24 +23,36 @@ export default function Wishlist() {
     <div className="kh-page">
       <InnerBanner title="Your wishlist" />
       <section className="container mx-auto px-5 py-12">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
           <div>
             <h2 className="text-2xl font-bold">Saved products ({products.length})</h2>
             <p className="text-shop-muted mt-1">
-              Synced to your Khareedo account across sessions.
+              {isLoggedIn
+                ? "Synced to your Khareedo account across sessions."
+                : "Saved locally in this browser. Sign in to sync across devices."}
             </p>
           </div>
-          {products.length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                void clearAll();
-              }}
-              className="kh-pill kh-pill-outline text-sm"
-            >
-              Clear wishlist
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {!isLoggedIn && (
+              <Link
+                href="/login?callbackUrl=%2Fwishlist"
+                className="kh-pill kh-pill-primary text-sm whitespace-nowrap"
+              >
+                Sign in to sync
+              </Link>
+            )}
+            {products.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  void clearAll();
+                }}
+                className="kh-pill kh-pill-outline text-sm whitespace-nowrap"
+              >
+                Clear wishlist
+              </button>
+            )}
+          </div>
         </div>
 
         {error && (

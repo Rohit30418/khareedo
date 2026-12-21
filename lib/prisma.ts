@@ -58,12 +58,42 @@ export interface MockWishlistItemRecord {
   createdAt: Date;
 }
 
+export interface MockOrderItemRecord {
+  id: string;
+  orderId: string;
+  productId: number;
+  productName: string;
+  productThumbnail: string | null;
+  quantity: number;
+  unitPrice: number;
+  subtotal: number;
+}
+
+export interface MockOrderRecord {
+  id: string;
+  userId: string;
+  totalPrice: number;
+  status: "PENDING" | "CONFIRMED" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+  paymentStatus: "PENDING" | "PAID" | "FAILED" | "REFUNDED";
+  paymentMethod: string;
+  shippingName: string;
+  shippingPhone: string;
+  shippingAddress: string;
+  shippingCity: string;
+  shippingState: string;
+  shippingPincode: string;
+  shippingCountry: string;
+  items: MockOrderItemRecord[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 interface MockDelegate<T> {
   findMany: (args?: Record<string, unknown>) => Promise<T[]>;
   findFirst: (args?: Record<string, unknown>) => Promise<T | null>;
   findUnique: (args?: Record<string, unknown>) => Promise<T | null>;
-  create: (args?: { data?: Record<string, unknown>; select?: Record<string, unknown> }) => Promise<T>;
-  update: (args?: { where?: Record<string, unknown>; data?: Record<string, unknown> }) => Promise<T>;
+  create: (args?: { data?: Record<string, unknown>; select?: Record<string, unknown>; include?: Record<string, unknown> }) => Promise<T>;
+  update: (args?: { where?: Record<string, unknown>; data?: Record<string, unknown>; include?: Record<string, unknown> }) => Promise<T>;
   updateMany: (args?: Record<string, unknown>) => Promise<{ count: number }>;
   upsert: (args?: { where?: Record<string, unknown>; create?: Record<string, unknown>; update?: Record<string, unknown> }) => Promise<T>;
   delete: (args?: Record<string, unknown>) => Promise<T | Record<string, never>>;
@@ -77,6 +107,8 @@ export interface PrismaClientLike {
   session: MockDelegate<MockSessionRecord>;
   cartItem: MockDelegate<MockCartItemRecord>;
   wishlistItem: MockDelegate<MockWishlistItemRecord>;
+  order: MockDelegate<MockOrderRecord>;
+  orderItem: MockDelegate<MockOrderItemRecord>;
   $queryRaw: (strings: TemplateStringsArray, ...values: unknown[]) => Promise<unknown[]>;
   $executeRaw: (strings: TemplateStringsArray, ...values: unknown[]) => Promise<number>;
   $transaction: <R>(fn: (tx: PrismaClientLike) => Promise<R>) => Promise<R>;
@@ -88,6 +120,8 @@ interface InMemoryStore {
   sessions: Map<string, MockSessionRecord>;
   cartItems: Map<string, MockCartItemRecord>;
   wishlistItems: Map<string, MockWishlistItemRecord>;
+  orders: Map<string, MockOrderRecord>;
+  orderItems: Map<string, MockOrderItemRecord>;
 }
 
 const globalForPrisma = globalThis as unknown as {
@@ -103,7 +137,15 @@ function getStore(): InMemoryStore {
       sessions: new Map(),
       cartItems: new Map(),
       wishlistItems: new Map(),
+      orders: new Map(),
+      orderItems: new Map(),
     };
+  }
+  if (!globalForPrisma.__khareedoStore.orders) {
+    globalForPrisma.__khareedoStore.orders = new Map();
+  }
+  if (!globalForPrisma.__khareedoStore.orderItems) {
+    globalForPrisma.__khareedoStore.orderItems = new Map();
   }
   return globalForPrisma.__khareedoStore;
 }
@@ -234,8 +276,34 @@ function createStatefulMockPrismaClient(): PrismaClientLike {
       store.addresses.set(record.id, record);
       return record;
     },
-    update: async (args) => (args?.data ?? {}) as unknown as MockUserAddress,
-    updateMany: async () => ({ count: 0 }),
+    update: async (args) => {
+      const where = (args?.where ?? {}) as { id?: string };
+      const data = (args?.data ?? {}) as Record<string, unknown>;
+      if (!where.id) throw new Error("Address ID required");
+      const existing = store.addresses.get(where.id);
+      if (!existing) throw new Error("Address not found");
+      if (typeof data.isDefault === "boolean") existing.isDefault = data.isDefault;
+      if (typeof data.address === "string") existing.address = data.address;
+      if (typeof data.city === "string") existing.city = data.city;
+      if (data.state !== undefined) existing.state = data.state ? String(data.state) : null;
+      if (typeof data.country === "string") existing.country = data.country;
+      if (data.postalCode !== undefined) existing.postalCode = data.postalCode ? String(data.postalCode) : null;
+      existing.updatedAt = new Date();
+      return existing;
+    },
+    updateMany: async (args) => {
+      const where = (args?.where ?? {}) as { userId?: string };
+      const data = (args?.data ?? {}) as { isDefault?: boolean };
+      let count = 0;
+      for (const addr of store.addresses.values()) {
+        if (where.userId === undefined || addr.userId === where.userId) {
+          if (typeof data.isDefault === "boolean") addr.isDefault = data.isDefault;
+          addr.updatedAt = new Date();
+          count += 1;
+        }
+      }
+      return { count };
+    },
     upsert: async (args) => (args?.create ?? {}) as unknown as MockUserAddress,
     delete: async () => ({}),
     deleteMany: async () => ({ count: 0 }),
@@ -518,12 +586,218 @@ function createStatefulMockPrismaClient(): PrismaClientLike {
     },
   };
 
+  const hydrateOrder = (record: MockOrderRecord): MockOrderRecord => {
+    const items = Array.from(store.orderItems.values())
+      .filter((item) => item.orderId === record.id)
+      .sort((a, b) => a.id.localeCompare(b.id));
+    return { ...record, items };
+  };
+
+  const matchesOrderWhere = (
+    order: MockOrderRecord,
+    where: Record<string, unknown> | undefined
+  ): boolean => {
+    if (!where) return true;
+    if (typeof where.id === "string" && order.id !== where.id) return false;
+    if (typeof where.userId === "string" && order.userId !== where.userId) return false;
+    if (typeof where.status === "string" && order.status !== where.status) return false;
+    if (
+      where.status &&
+      typeof where.status === "object" &&
+      "in" in where.status &&
+      Array.isArray((where.status as { in?: unknown[] }).in)
+    ) {
+      if (!(where.status as { in: string[] }).in.includes(order.status)) return false;
+    }
+    return true;
+  };
+
+  const orderDelegate: MockDelegate<MockOrderRecord> = {
+    findMany: async (args) => {
+      const where = args?.where as Record<string, unknown> | undefined;
+      let rows = Array.from(store.orders.values()).filter((o) => matchesOrderWhere(o, where));
+      rows = sortByCreatedDesc(rows);
+      const skip = typeof args?.skip === "number" ? args.skip : 0;
+      const take = typeof args?.take === "number" ? args.take : rows.length;
+      return rows.slice(skip, skip + take).map((row) => {
+        const hydrated = hydrateOrder(row);
+        return applySelect(hydrated, args?.select as Record<string, unknown> | undefined);
+      });
+    },
+    findFirst: async (args) => {
+      const list = await orderDelegate.findMany({ ...args, take: 1 });
+      return list[0] ?? null;
+    },
+    findUnique: async (args) => {
+      const where = (args?.where ?? {}) as { id?: string };
+      if (!where.id) return null;
+      const found = store.orders.get(where.id);
+      if (!found) return null;
+      const hydrated = hydrateOrder(found);
+      return applySelect(hydrated, args?.select as Record<string, unknown> | undefined);
+    },
+    create: async (args) => {
+      const data = (args?.data ?? {}) as Record<string, unknown>;
+      const now = new Date();
+      const id = randomUUID();
+      const createdItems: MockOrderItemRecord[] = [];
+
+      const itemsInput = data.items as { create?: Record<string, unknown> | Record<string, unknown>[] } | undefined;
+      if (itemsInput?.create) {
+        const list = Array.isArray(itemsInput.create) ? itemsInput.create : [itemsInput.create];
+        for (const rawItem of list) {
+          const itemRecord: MockOrderItemRecord = {
+            id: randomUUID(),
+            orderId: id,
+            productId: Number(rawItem.productId ?? 0),
+            productName: String(rawItem.productName ?? "Product"),
+            productThumbnail: rawItem.productThumbnail ? String(rawItem.productThumbnail) : null,
+            quantity: Number(rawItem.quantity ?? 1),
+            unitPrice: Number(rawItem.unitPrice ?? 0),
+            subtotal: Number(rawItem.subtotal ?? 0),
+          };
+          store.orderItems.set(itemRecord.id, itemRecord);
+          createdItems.push(itemRecord);
+        }
+      }
+
+      const validStatuses = new Set(["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"]);
+      const validPaymentStatuses = new Set(["PENDING", "PAID", "FAILED", "REFUNDED"]);
+      const rawStatus = String(data.status ?? "PENDING");
+      const rawPaymentStatus = String(data.paymentStatus ?? "PENDING");
+
+      const record: MockOrderRecord = {
+        id,
+        userId: String(data.userId ?? ""),
+        totalPrice: Number(data.totalPrice ?? 0),
+        status: (validStatuses.has(rawStatus) ? rawStatus : "PENDING") as MockOrderRecord["status"],
+        paymentStatus: (validPaymentStatuses.has(rawPaymentStatus) ? rawPaymentStatus : "PENDING") as MockOrderRecord["paymentStatus"],
+        paymentMethod: String(data.paymentMethod ?? "COD"),
+        shippingName: String(data.shippingName ?? ""),
+        shippingPhone: String(data.shippingPhone ?? ""),
+        shippingAddress: String(data.shippingAddress ?? ""),
+        shippingCity: String(data.shippingCity ?? ""),
+        shippingState: String(data.shippingState ?? ""),
+        shippingPincode: String(data.shippingPincode ?? ""),
+        shippingCountry: String(data.shippingCountry ?? ""),
+        items: createdItems,
+        createdAt: now,
+        updatedAt: now,
+      };
+      store.orders.set(id, record);
+      return applySelect(hydrateOrder(record), args?.select);
+    },
+    update: async (args) => {
+      const where = (args?.where ?? {}) as { id?: string };
+      const data = (args?.data ?? {}) as Record<string, unknown>;
+      if (!where.id) throw new Error("Order ID required");
+      const existing = store.orders.get(where.id);
+      if (!existing) throw new Error("Order not found");
+
+      if (typeof data.status === "string") {
+        existing.status = data.status as MockOrderRecord["status"];
+      }
+      if (typeof data.paymentStatus === "string") {
+        existing.paymentStatus = data.paymentStatus as MockOrderRecord["paymentStatus"];
+      }
+      existing.updatedAt = new Date();
+      return hydrateOrder(existing);
+    },
+    updateMany: async (args) => {
+      const where = args?.where as Record<string, unknown> | undefined;
+      const data = (args?.data ?? {}) as Record<string, unknown>;
+      let count = 0;
+      for (const order of store.orders.values()) {
+        if (matchesOrderWhere(order, where)) {
+          if (typeof data.status === "string") {
+            order.status = data.status as MockOrderRecord["status"];
+          }
+          if (typeof data.paymentStatus === "string") {
+            order.paymentStatus = data.paymentStatus as MockOrderRecord["paymentStatus"];
+          }
+          order.updatedAt = new Date();
+          count += 1;
+        }
+      }
+      return { count };
+    },
+    upsert: async (args) => orderDelegate.create({ data: args?.create }),
+    delete: async (args) => {
+      const where = (args?.where ?? {}) as { id?: string };
+      if (!where.id) return {};
+      const existing = store.orders.get(where.id);
+      if (!existing) return {};
+      store.orders.delete(where.id);
+      for (const [itemId, item] of store.orderItems.entries()) {
+        if (item.orderId === where.id) store.orderItems.delete(itemId);
+      }
+      return existing;
+    },
+    deleteMany: async (args) => {
+      const where = args?.where as Record<string, unknown> | undefined;
+      let count = 0;
+      for (const [id, order] of store.orders.entries()) {
+        if (matchesOrderWhere(order, where)) {
+          store.orders.delete(id);
+          for (const [itemId, item] of store.orderItems.entries()) {
+            if (item.orderId === id) store.orderItems.delete(itemId);
+          }
+          count += 1;
+        }
+      }
+      return { count };
+    },
+    count: async (args) => {
+      const where = args?.where as Record<string, unknown> | undefined;
+      return Array.from(store.orders.values()).filter((o) => matchesOrderWhere(o, where)).length;
+    },
+  };
+
+  const orderItemDelegate: MockDelegate<MockOrderItemRecord> = {
+    findMany: async (args) => {
+      const where = (args?.where ?? {}) as { orderId?: string };
+      const rows = Array.from(store.orderItems.values());
+      return where.orderId ? rows.filter((i) => i.orderId === where.orderId) : rows;
+    },
+    findFirst: async (args) => {
+      const list = await orderItemDelegate.findMany(args);
+      return list[0] ?? null;
+    },
+    findUnique: async (args) => {
+      const where = (args?.where ?? {}) as { id?: string };
+      return where.id ? store.orderItems.get(where.id) ?? null : null;
+    },
+    create: async (args) => {
+      const data = (args?.data ?? {}) as Record<string, unknown>;
+      const record: MockOrderItemRecord = {
+        id: randomUUID(),
+        orderId: String(data.orderId ?? ""),
+        productId: Number(data.productId ?? 0),
+        productName: String(data.productName ?? ""),
+        productThumbnail: data.productThumbnail ? String(data.productThumbnail) : null,
+        quantity: Number(data.quantity ?? 1),
+        unitPrice: Number(data.unitPrice ?? 0),
+        subtotal: Number(data.subtotal ?? 0),
+      };
+      store.orderItems.set(record.id, record);
+      return record;
+    },
+    update: async (args) => (args?.data ?? {}) as unknown as MockOrderItemRecord,
+    updateMany: async () => ({ count: 0 }),
+    upsert: async (args) => orderItemDelegate.create({ data: args?.create }),
+    delete: async () => ({}),
+    deleteMany: async () => ({ count: 0 }),
+    count: async () => store.orderItems.size,
+  };
+
   const client: PrismaClientLike = {
     user: userDelegate,
     address: addressDelegate,
     session: sessionDelegate,
     cartItem: cartItemDelegate,
     wishlistItem: wishlistItemDelegate,
+    order: orderDelegate,
+    orderItem: orderItemDelegate,
     $queryRaw: async () => [],
     $executeRaw: async () => 0,
     $transaction: async (fn) => fn(client),
