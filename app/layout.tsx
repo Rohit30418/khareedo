@@ -25,6 +25,8 @@ export const metadata: Metadata = {
 };
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const userInfo = await getCurrentUser();
+   
+   console.log("layout user found:", Boolean(userInfo));
   return <html lang="en" suppressHydrationWarning className={`${bodyFont.variable} ${headingFont.variable} h-full antialiased`}>
     <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
     <body className="min-h-full">
