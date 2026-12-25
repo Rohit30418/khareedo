@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "@/components/ui/StoreLink";
@@ -243,41 +242,62 @@ export default function Register() {
         "Please accept the Terms and Privacy Policy.";
     }
 
+    // Address is optional, but must be complete if started
+    const hasAddress =
+      userData.address.trim() || userData.city.trim() || userData.country;
+
+    if (hasAddress) {
+      if (!userData.country) {
+        newErrors.country = "Please select your country.";
+      }
+      if (!userData.city.trim()) {
+        newErrors.city = "Please enter your city.";
+      }
+      if (!userData.address.trim()) {
+        newErrors.address = "Please enter your street address.";
+      }
+    }
+
     setErrors(newErrors);
 
     return newErrors;
   }
 
   // Form submission
- async function handleSubmit(
+  async function handleSubmit(
     e: FormEvent<HTMLFormElement>
   ): Promise<void> {
     e.preventDefault();
-
     setMessage("");
 
     const validationErrors = handleValidation();
+    const firstInvalidField = Object.keys(validationErrors)[0];
 
-    if (Object.keys(validationErrors).length > 0) {
-      const firstInvalidField =
-        Object.keys(validationErrors)[0];
-
-      document
-        .getElementById(firstInvalidField)
-        ?.focus();
-
+    if (firstInvalidField) {
+      document.getElementById(firstInvalidField)?.focus();
       return;
     }
 
-   const{confirmPassword,...payload}=userData;
-   const user= await Register(payload);
-    if (user) {
-      const search = typeof window !== "undefined" ? window.location.search : "";
-      route.push(`/login${search}`);
+    const { confirmPassword, ...payload } = userData;
+
+    try {
+      const user = await Register({
+        ...payload,
+        name: payload.name.trim(),
+        email: payload.email.trim().toLowerCase(),
+        phone: payload.phone.replace(/[\s()-]/g, ""),
+        address: payload.address.trim(),
+        city: payload.city.trim(),
+      });
+
+      // Stop here if registration failed
+      if (!user) return;
+
+      setMessage("Your account has been created.");
+      route.push(`/login${window.location.search}`);
+    } catch {
+      // The error from useRegister is shown below the button
     }
-    setMessage(
-      "Validation successful. Your account has been created"
-    );
   }
 
   // Reusable input properties
