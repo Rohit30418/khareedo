@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "@/components/ui/StoreLink";
@@ -13,6 +12,7 @@ import type {
   LoginErrors,
 } from "@/types/login";
 import { isSafeCallbackUrl } from "@/lib/wishlist-utils";
+import { syncGuestCart } from "@/lib/sync-guest-cart";
 import { useIsHydrated } from "@/hooks/useIsHydrated";
 
 const initialCredentials: loginType = {
@@ -213,6 +213,9 @@ export default function Login() {
 
       setShowPassword(false);
       setErrors({});
+
+      // Move the guest bag to the account before leaving the page.
+      await syncGuestCart();
 
       const params = new URLSearchParams(window.location.search);
       const target = isSafeCallbackUrl(params.get("callbackUrl"), "/");

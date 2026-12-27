@@ -9,6 +9,7 @@ import InnerBanner from "@/common/InnerBanner";
 import { CartSkeleton } from "@/components/ui/StorefrontSkeleton";
 import { notifyCartUpdated } from "@/app/context/cartContext";
 import { readGuestCart, writeGuestCart } from "@/lib/guest-cart";
+import { syncGuestCart } from "@/lib/sync-guest-cart";
 import { displayPrice } from "@/utils/catalog";
 import { formatCurrencyINR } from "@/lib/order-utils";
 
@@ -130,40 +131,10 @@ const Cart = ({ isLoggedIn = false }: { isLoggedIn?: boolean }) => {
 
       try {
         if (!syncedGuestRef.current) {
-          const guestItems = readGuestCart();
-          if (guestItems.length > 0) {
-            const settled = await Promise.allSettled(
-              guestItems.map(async (item) => {
-                const res = await fetch("/api/cart", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    productId: item.itemId,
-                    quantity: item.quantity,
-                    mode: "increment",
-                  }),
-                });
-                return res.ok ? (item.tempid ?? `guest-${item.itemId}`) : null;
-              })
-            );
-            const syncedKeys = new Set(
-              settled
-                .filter(
-                  (result): result is PromiseFulfilledResult<string> =>
-                    result.status === "fulfilled" && result.value !== null
-                )
-                .map((result) => result.value)
-            );
-            if (syncedKeys.size > 0) {
-              const remaining = readGuestCart().filter(
-                (item) => !syncedKeys.has(item.tempid ?? `guest-${item.itemId}`)
-              );
-              writeGuestCart(remaining);
-            }
-            if (!active) return;
-            if (syncedKeys.size < guestItems.length) {
-              toast.error("Some guest bag items couldn't be synced yet");
-            }
+          const failed = await syncGuestCart();
+          if (!active) return;
+          if (failed > 0) {
+            toast.error("Some guest bag items couldn't be synced yet");
           }
           syncedGuestRef.current = true;
         }

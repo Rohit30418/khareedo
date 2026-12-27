@@ -144,6 +144,7 @@ model WishlistItem {
 
 model Order {
   id              String        @id @default(uuid())
+  idempotencyKey String @unique
   userId          String
 
   totalPrice      Decimal       @db.Decimal(10, 2)

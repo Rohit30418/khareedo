@@ -11,6 +11,8 @@ import {
 } from "@/lib/order-utils";
 import { createOrderSchema, orderQuerySchema } from "@/validation/order";
 
+class CartChangedError extends Error {}
+
 export const runtime = "nodejs";
 
 /* ------------------------------ GET ------------------------------ */
@@ -143,7 +145,7 @@ export async function POST(request: Request) {
 
     const cartItems = await prisma.cartItem.findMany({
       where: { userId: user.id },
-      select: { productId: true, quantity: true },
+      select: { id: true, productId: true, quantity: true },
     });
 
     if (cartItems.length === 0) {
@@ -215,6 +217,18 @@ export async function POST(request: Request) {
     const initialState = resolveInitialOrderState(parsed.data.paymentMethod);
 
     const createdOrder = await prisma.$transaction(async (tx) => {
+      // Claim the cart first, so only one request can turn it into an order.
+      const claimed = await tx.cartItem.deleteMany({
+        where: {
+          userId: user.id,
+          OR: cartItems.map(({ id, quantity }) => ({ id, quantity })),
+        },
+      });
+
+      if (claimed.count !== cartItems.length) {
+        throw new CartChangedError();
+      }
+
       const order = await tx.order.create({
         data: {
           userId: user.id,
@@ -262,10 +276,6 @@ export async function POST(request: Request) {
         }
       }
 
-      await tx.cartItem.deleteMany({
-        where: { userId: user.id },
-      });
-
       return order;
     });
 
@@ -278,6 +288,16 @@ export async function POST(request: Request) {
       { status: 201, headers: { "Cache-Control": "no-store" } }
     );
   } catch (error) {
+    if (error instanceof CartChangedError) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "Your bag changed or the order was already placed. Please check your orders.",
+        },
+        { status: 409 }
+      );
+    }
     console.error("POST order error:", error);
     return NextResponse.json(
       { success: false, message: "Internal server error" },
