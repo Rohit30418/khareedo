@@ -1,6 +1,6 @@
 # Khareedo — Full-Stack Next.js E-Commerce Storefront
 
-Khareedo is a full-stack e-commerce portfolio application built with **Next.js App Router**, **TypeScript**, **Tailwind CSS**, **Redux Toolkit**, **Zod**, and **Prisma**. It combines a fast, SEO-friendly storefront backed by the DummyJSON product catalogue with complete authentication, wishlist, shopping bag, checkout, and order management workflows.
+Khareedo is a full-stack e-commerce portfolio application built with **Next.js App Router**, **TypeScript**, **Tailwind CSS**, **React Context**, **Zod**, and **Prisma**. It combines a fast, SEO-friendly storefront backed by the DummyJSON product catalogue with complete authentication, wishlist, shopping bag, checkout, and order management workflows.
 
 ## Key Features
 
@@ -16,7 +16,7 @@ Khareedo is a full-stack e-commerce portfolio application built with **Next.js A
 
 - **Framework:** Next.js 16 (App Router), React 19, TypeScript
 - **Styling:** Tailwind CSS v4, custom design tokens (light & dark mode)
-- **State & Forms:** Redux Toolkit, React Context, Zod
+- **State & Forms:** React Context, Zod
 - **Database Layer:** Prisma schema & PostgreSQL migrations (includes a stateful in-memory fallback adapter when `DATABASE_URL` is not provisioned)
 - **Testing:** Node built-in test runner (`node:test`) via `tsx`
 

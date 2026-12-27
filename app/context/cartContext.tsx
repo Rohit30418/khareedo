@@ -51,6 +51,7 @@ export function CartProvider({
   }, []);
 
   const incrementCartCount = useCallback((by: number = 1) => {
+    requestIdRef.current += 1;
     setCount((prev) => Math.max(0, prev + Math.trunc(Number(by) || 0)));
   }, []);
 

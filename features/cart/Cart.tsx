@@ -132,9 +132,9 @@ const Cart = ({ isLoggedIn = false }: { isLoggedIn?: boolean }) => {
         if (!syncedGuestRef.current) {
           const guestItems = readGuestCart();
           if (guestItems.length > 0) {
-            const results = await Promise.all(
-              guestItems.map((item) =>
-                fetch("/api/cart", {
+            const settled = await Promise.allSettled(
+              guestItems.map(async (item) => {
+                const res = await fetch("/api/cart", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({
@@ -142,13 +142,27 @@ const Cart = ({ isLoggedIn = false }: { isLoggedIn?: boolean }) => {
                     quantity: item.quantity,
                     mode: "increment",
                   }),
-                })
-              )
+                });
+                return res.ok ? (item.tempid ?? `guest-${item.itemId}`) : null;
+              })
             );
+            const syncedKeys = new Set(
+              settled
+                .filter(
+                  (result): result is PromiseFulfilledResult<string> =>
+                    result.status === "fulfilled" && result.value !== null
+                )
+                .map((result) => result.value)
+            );
+            if (syncedKeys.size > 0) {
+              const remaining = readGuestCart().filter(
+                (item) => !syncedKeys.has(item.tempid ?? `guest-${item.itemId}`)
+              );
+              writeGuestCart(remaining);
+            }
             if (!active) return;
-            if (results.every((r) => r.ok)) {
-              writeGuestCart([]);
-              notifyCartUpdated();
+            if (syncedKeys.size < guestItems.length) {
+              toast.error("Some guest bag items couldn't be synced yet");
             }
           }
           syncedGuestRef.current = true;

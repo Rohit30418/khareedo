@@ -11,7 +11,7 @@ export default function AboutPage() {
       <h1>About Khareedo</h1>
       <p>
         Khareedo is a full-stack e-commerce portfolio project built by Rohit Pant
-        with Next.js App Router, TypeScript, Tailwind CSS, Redux Toolkit, Zod, and
+        with Next.js App Router, TypeScript, Tailwind CSS, React Context, Zod, and
         Prisma.
       </p>
       <h2>What you can try</h2>

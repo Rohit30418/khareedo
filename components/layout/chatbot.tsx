@@ -50,8 +50,15 @@ export default function Chatbot({ initiallyOpen = false }: { initiallyOpen?: boo
   const scrollRef = useRef<HTMLDivElement>(null);
   const pending = useRef(false);
   const requestRef = useRef<AbortController | null>(null);
+  const unmountedRef = useRef(false);
 
-  useEffect(() => () => requestRef.current?.abort(), []);
+  useEffect(() => {
+    unmountedRef.current = false;
+    return () => {
+      unmountedRef.current = true;
+      requestRef.current?.abort();
+    };
+  }, []);
   useEffect(() => {
     if (!mounted || !isOpen) return;
     // Avoid bringing up the mobile keyboard until the shopper taps the input.
@@ -77,35 +84,64 @@ export default function Chatbot({ initiallyOpen = false }: { initiallyOpen?: boo
     setInput("");
     setMessages(items => [...items, {role:"user", content:query}]);
     setIsTyping(true);
-    let reply: ChatMessage;
-    const normalized = query.toLowerCase();
-    const category = findCategory(query);
-    const searchHref = "/search?q=" + encodeURIComponent(query);
-    if (/\b(?:cart|shopping bag|basket)\b/.test(normalized)) {
-      reply = {role:"bot",content:"Review items and quantities in your shopping bag.",links:[{label:"Open shopping bag",href:"/cart"}]};
-    } else if (/\b(?:wishlist|saved|favourites|favorites)\b/.test(normalized)) {
-      reply = {role:"bot",content:"Find your saved products here.",links:[{label:"Open wishlist",href:"/wishlist"}]};
-    } else if (/\b(?:order|orders|delivery|shipping|payment|refund|return)\b/.test(normalized) && !category) {
-      reply = {role:"bot",content:"You can review your bag, place a demo order, and track or cancel orders from your orders page (no real payments are charged).",links:[{label:"View orders",href:"/order"},{label:"Open shopping bag",href:"/cart"}]};
-    } else {
-      const controller = new AbortController();
-      requestRef.current = controller;
-      const timeout = setTimeout(() => controller.abort(), 8000);
-      const url = category ? "https://dummyjson.com/products/category/" + encodeURIComponent(category) + "?limit=3" : "https://dummyjson.com/products/search?" + new URLSearchParams({q:query,limit:"3"});
-      const href = category ? "/productCategory/" + category : searchHref;
-      try {
-        const response = await fetch(url, {signal:controller.signal});
-        if (!response.ok) throw new Error("Catalogue unavailable");
-        const data = await response.json();
-        const products: Product[] = Array.isArray(data.products) ? data.products.slice(0,3) : [];
-        reply = {role:"bot",content:products.length ? (category ? "Explore " + prettyCategory(category).toLowerCase() + ":" : "Matching products:") : "No products found. Try a different product name.",products,links:[{label:category ? "Browse collection" : "View search results",href}]};
-      } catch {
-        reply = {role:"bot",content:"Product suggestions are unavailable right now. You can still browse the catalogue.",links:[{label:category ? "Browse collection" : "Search products",href}]};
-      } finally { clearTimeout(timeout); requestRef.current = null; }
+    let reply: ChatMessage | null = null;
+    try {
+      const normalized = query.toLowerCase();
+      const category = findCategory(query);
+      const searchHref = "/search?q=" + encodeURIComponent(query);
+      if (/\b(?:cart|shopping bag|basket)\b/.test(normalized)) {
+        reply = {role:"bot",content:"Review items and quantities in your shopping bag.",links:[{label:"Open shopping bag",href:"/cart"}]};
+      } else if (/\b(?:wishlist|saved|favourites|favorites)\b/.test(normalized)) {
+        reply = {role:"bot",content:"Find your saved products here.",links:[{label:"Open wishlist",href:"/wishlist"}]};
+      } else if (/\b(?:order|orders|delivery|shipping|payment|refund|return)\b/.test(normalized) && !category) {
+        reply = {role:"bot",content:"You can review your bag, place a demo order, and track or cancel orders from your orders page (no real payments are charged).",links:[{label:"View orders",href:"/order"},{label:"Open shopping bag",href:"/cart"}]};
+      } else {
+        const controller = new AbortController();
+        requestRef.current = controller;
+        let timedOut = false;
+        const timeout = setTimeout(() => {
+          timedOut = true;
+          controller.abort();
+        }, 8000);
+        const url = category ? "https://dummyjson.com/products/category/" + encodeURIComponent(category) + "?limit=3" : "https://dummyjson.com/products/search?" + new URLSearchParams({q:query,limit:"3"});
+        const href = category ? "/productCategory/" + category : searchHref;
+        try {
+          const response = await fetch(url, {signal:controller.signal});
+          if (!response.ok) throw new Error("Catalogue unavailable");
+          const data = await response.json();
+          const products: Product[] = Array.isArray(data.products) ? data.products.slice(0,3) : [];
+          reply = {role:"bot",content:products.length ? (category ? "Explore " + prettyCategory(category).toLowerCase() + ":" : "Matching products:") : "No products found. Try a different product name.",products,links:[{label:category ? "Browse collection" : "View search results",href}]};
+        } catch (error) {
+          const isAbort =
+            (error instanceof DOMException || error instanceof Error) &&
+            error.name === "AbortError";
+          if ((isAbort && !timedOut) || unmountedRef.current) {
+            return;
+          }
+          reply = {
+            role: "bot",
+            content: timedOut
+              ? "The catalogue search timed out. Please try again or browse directly."
+              : "Product suggestions are unavailable right now. You can still browse the catalogue.",
+            links: [{label:category ? "Browse collection" : "Search products",href}],
+          };
+        } finally {
+          clearTimeout(timeout);
+          if (requestRef.current === controller) {
+            requestRef.current = null;
+          }
+        }
+      }
+      if (!unmountedRef.current && reply) {
+        const nextReply = reply;
+        setMessages(items => [...items, nextReply]);
+      }
+    } finally {
+      pending.current = false;
+      if (!unmountedRef.current) {
+        setIsTyping(false);
+      }
     }
-    setMessages(items => [...items, reply]);
-    pending.current = false;
-    setIsTyping(false);
   }
 
   if (!mounted) return null;

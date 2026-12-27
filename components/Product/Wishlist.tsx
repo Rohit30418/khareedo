@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import Link from "@/components/ui/StoreLink";
-import { useAppSelector } from "@/store/hooks";
 import { useWishlist } from "@/hooks/useWishlist";
 import { useIsHydrated } from "@/hooks/useIsHydrated";
 import ProductCard from "./ProductCard";
@@ -11,9 +10,8 @@ import { ProductGridSkeleton } from "@/components/ui/StorefrontSkeleton";
 
 export default function Wishlist({ isLoggedIn = true }: { isLoggedIn?: boolean }) {
   const isHydrated = useIsHydrated();
-  const storedProducts = useAppSelector((state) => state.wishlist);
+  const { items: storedProducts, isLoading, error, refreshWishlist, clearAll } = useWishlist();
   const products = isHydrated ? storedProducts : [];
-  const { isLoading, error, refreshWishlist, clearAll } = useWishlist();
 
   useEffect(() => {
     void refreshWishlist();

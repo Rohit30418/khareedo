@@ -10,13 +10,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import {
-  addWishlistItem,
-  clearWishlist,
-  removeWishlistItem,
-  setWishlist,
-} from "@/store/wishlist-slice";
 import {
   clearGuestWishlist,
   extractWishlistProducts,
@@ -31,14 +24,17 @@ import { toast } from "@/lib/toast";
 import type { Product } from "@/types/product";
 
 type WishlistContextType = {
+  items: Product[];
   wishlistCount: number;
   isLoading: boolean;
   error: string | null;
   busyIds: number[];
+  isSaved: (productId: number) => boolean;
   refreshWishlist: () => Promise<void>;
   toggleItem: (product: Product) => Promise<void>;
   removeItem: (productId: number) => Promise<void>;
   clearAll: () => Promise<void>;
+  resetWishlist: () => void;
 };
 
 const WishlistContext = createContext<WishlistContextType | undefined>(undefined);
@@ -50,8 +46,7 @@ export function WishlistProvider({
   children: ReactNode;
   isLoggedIn: boolean;
 }) {
-  const dispatch = useAppDispatch();
-  const items = useAppSelector((state) => state.wishlist);
+  const [items, setItems] = useState<Product[]>([]);
   const itemsRef = useRef<Product[]>(items);
   useEffect(() => {
     itemsRef.current = items;
@@ -64,6 +59,11 @@ export function WishlistProvider({
   const syncPromiseRef = useRef<Promise<void> | null>(null);
   const syncedGuestRef = useRef(false);
 
+  const replaceItems = useCallback((nextItems: Product[]) => {
+    itemsRef.current = nextItems;
+    setItems(nextItems);
+  }, []);
+
   const markBusy = useCallback((productId: number, busy: boolean) => {
     setBusyIds((prev) =>
       busy
@@ -74,6 +74,15 @@ export function WishlistProvider({
     );
   }, []);
 
+  const resetWishlist = useCallback(() => {
+    requestIdRef.current += 1;
+    syncedGuestRef.current = false;
+    syncPromiseRef.current = null;
+    replaceItems([]);
+    setIsLoading(false);
+    setError(null);
+  }, [replaceItems]);
+
   const refreshWishlist = useCallback(async () => {
     const requestId = ++requestIdRef.current;
 
@@ -82,8 +91,7 @@ export function WishlistProvider({
       syncPromiseRef.current = null;
       const guestItems = readGuestWishlist();
       if (requestId === requestIdRef.current) {
-        itemsRef.current = guestItems;
-        dispatch(setWishlist(guestItems));
+        replaceItems(guestItems);
         setIsLoading(false);
         setError(null);
       }
@@ -123,9 +131,7 @@ export function WishlistProvider({
       if (requestId !== requestIdRef.current) return;
 
       if (res.status === 401) {
-        const guest = readGuestWishlist();
-        itemsRef.current = guest;
-        dispatch(setWishlist(guest));
+        replaceItems(readGuestWishlist());
         setIsLoading(false);
         return;
       }
@@ -136,9 +142,7 @@ export function WishlistProvider({
       }
 
       if (requestId === requestIdRef.current) {
-        const fetched = extractWishlistProducts(payload);
-        itemsRef.current = fetched;
-        dispatch(setWishlist(fetched));
+        replaceItems(extractWishlistProducts(payload));
         setError(null);
       }
     } catch (err) {
@@ -150,7 +154,7 @@ export function WishlistProvider({
         setIsLoading(false);
       }
     }
-  }, [dispatch, isLoggedIn]);
+  }, [isLoggedIn, replaceItems]);
 
   useEffect(() => {
     let active = true;
@@ -167,7 +171,7 @@ export function WishlistProvider({
   useEffect(() => {
     const handleStorageOrSync = () => {
       if (!isLoggedIn) {
-        dispatch(setWishlist(readGuestWishlist()));
+        replaceItems(readGuestWishlist());
       }
     };
     window.addEventListener(WISHLIST_UPDATED_EVENT, handleStorageOrSync);
@@ -176,7 +180,7 @@ export function WishlistProvider({
       window.removeEventListener(WISHLIST_UPDATED_EVENT, handleStorageOrSync);
       window.removeEventListener("storage", handleStorageOrSync);
     };
-  }, [dispatch, isLoggedIn]);
+  }, [isLoggedIn, replaceItems]);
 
   const toggleItem = useCallback(
     async (product: Product) => {
@@ -185,13 +189,7 @@ export function WishlistProvider({
       const currentItems = itemsRef.current;
       const wasSaved = currentItems.some((item) => item.id === product.id);
       const next = toggleWishlistCollection(currentItems, product);
-      itemsRef.current = next.items;
-
-      if (wasSaved) {
-        dispatch(removeWishlistItem(product.id));
-      } else {
-        dispatch(addWishlistItem(product));
-      }
+      replaceItems(next.items);
 
       if (!isLoggedIn) {
         writeGuestWishlist(next.items);
@@ -220,19 +218,23 @@ export function WishlistProvider({
         notifyWishlistUpdated();
         toast.success(next.saved ? "Saved to your wishlist" : "Removed from wishlist");
       } catch {
-        itemsRef.current = currentItems;
-        // Roll back optimistic state on failure
-        if (wasSaved) {
-          dispatch(addWishlistItem(product));
-        } else {
-          dispatch(removeWishlistItem(product.id));
-        }
+        // Roll back only this product so concurrent toggles are preserved
+        setItems((prev) => {
+          const exists = prev.some((item) => item.id === product.id);
+          const restored = wasSaved
+            ? exists
+              ? prev
+              : [product, ...prev]
+            : prev.filter((item) => item.id !== product.id);
+          itemsRef.current = restored;
+          return restored;
+        });
         toast.error("Could not update wishlist. Try again.");
       } finally {
         markBusy(product.id, false);
       }
     },
-    [busyIds, dispatch, isLoggedIn, markBusy]
+    [busyIds, isLoggedIn, markBusy, replaceItems]
   );
 
   const removeItem = useCallback(
@@ -242,8 +244,7 @@ export function WishlistProvider({
       if (!target) return;
 
       const nextItems = itemsRef.current.filter((item) => item.id !== productId);
-      itemsRef.current = nextItems;
-      dispatch(removeWishlistItem(productId));
+      replaceItems(nextItems);
 
       if (!isLoggedIn) {
         writeGuestWishlist(nextItems);
@@ -266,22 +267,26 @@ export function WishlistProvider({
         notifyWishlistUpdated();
         toast.success("Removed from wishlist");
       } catch {
-        itemsRef.current = [...itemsRef.current, target];
-        dispatch(addWishlistItem(target));
+        setItems((prev) => {
+          const restored = prev.some((item) => item.id === target.id)
+            ? prev
+            : [target, ...prev];
+          itemsRef.current = restored;
+          return restored;
+        });
         toast.error("Could not remove item from wishlist");
       } finally {
         markBusy(productId, false);
       }
     },
-    [busyIds, dispatch, isLoggedIn, markBusy]
+    [busyIds, isLoggedIn, markBusy, replaceItems]
   );
 
   const clearAll = useCallback(async () => {
     const previous = itemsRef.current;
     if (previous.length === 0) return;
 
-    itemsRef.current = [];
-    dispatch(clearWishlist());
+    replaceItems([]);
 
     if (!isLoggedIn) {
       clearGuestWishlist();
@@ -303,24 +308,40 @@ export function WishlistProvider({
       notifyWishlistUpdated();
       toast.success("Wishlist cleared");
     } catch {
-      itemsRef.current = previous;
-      dispatch(setWishlist(previous));
+      replaceItems(previous);
       toast.error("Could not clear wishlist");
     }
-  }, [dispatch, isLoggedIn]);
+  }, [isLoggedIn, replaceItems]);
+
+  const savedIds = useMemo(() => new Set(items.map((item) => item.id)), [items]);
+  const isSaved = useCallback((productId: number) => savedIds.has(productId), [savedIds]);
 
   const value = useMemo(
     () => ({
+      items,
       wishlistCount: items.length,
       isLoading,
       error,
       busyIds,
+      isSaved,
       refreshWishlist,
       toggleItem,
       removeItem,
       clearAll,
+      resetWishlist,
     }),
-    [items.length, isLoading, error, busyIds, refreshWishlist, toggleItem, removeItem, clearAll]
+    [
+      items,
+      isLoading,
+      error,
+      busyIds,
+      isSaved,
+      refreshWishlist,
+      toggleItem,
+      removeItem,
+      clearAll,
+      resetWishlist,
+    ]
   );
 
   return <WishlistContext.Provider value={value}>{children}</WishlistContext.Provider>;

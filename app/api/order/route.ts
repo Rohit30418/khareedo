@@ -154,10 +154,19 @@ export async function POST(request: Request) {
     }
 
     const uniqueIds = [...new Set(cartItems.map((item) => item.productId))];
-    const fetchedEntries = await Promise.all(
+    const settled = await Promise.allSettled(
       uniqueIds.map(async (id) => [id, await fetchCatalogProduct(id)] as const)
     );
-    const productMap = new Map(fetchedEntries);
+    const productMap = new Map<number, Awaited<ReturnType<typeof fetchCatalogProduct>>>();
+    const failedIds = new Set<number>();
+    settled.forEach((result, index) => {
+      if (result.status === "fulfilled") {
+        const [id, product] = result.value;
+        productMap.set(id, product);
+      } else {
+        failedIds.add(uniqueIds[index]);
+      }
+    });
 
     const orderItemsData: Array<{
       productId: number;
@@ -169,6 +178,15 @@ export async function POST(request: Request) {
     }> = [];
 
     for (const cartItem of cartItems) {
+      if (failedIds.has(cartItem.productId)) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Unable to verify product pricing right now. Please try again.",
+          },
+          { status: 503 }
+        );
+      }
       const product = productMap.get(cartItem.productId);
       if (!product) {
         return NextResponse.json(

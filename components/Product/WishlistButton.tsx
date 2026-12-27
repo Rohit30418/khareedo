@@ -1,17 +1,13 @@
 "use client";
 import HeartIcon from "./HeartIcon";
 import type { Product } from "@/types/product";
-import { useAppSelector } from "@/store/hooks";
 import { useWishlist } from "@/hooks/useWishlist";
 import { useIsHydrated } from "@/hooks/useIsHydrated";
 
 export default function WishlistButton({ product }: { product: Product }) {
   const hydrated = useIsHydrated();
-  const { toggleItem, busyIds } = useWishlist();
-  const storeSaved = useAppSelector((state) =>
-    state.wishlist.some((item) => item.id === product.id)
-  );
-  const saved = hydrated && storeSaved;
+  const { isSaved, toggleItem, busyIds } = useWishlist();
+  const saved = hydrated && isSaved(product.id);
   const busy = busyIds.includes(product.id);
 
   return (

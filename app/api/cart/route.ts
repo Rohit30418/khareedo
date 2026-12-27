@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { computeCartQuantity } from "@/lib/cart-count";
+import { computeUnitPrice, fetchCatalogProduct } from "@/lib/catalog-server";
 import { isSameOriginRequest } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
@@ -26,20 +27,6 @@ const quantitySchema=z.object({
   productId:z.number().int().positive(),
   quantity:z.number().int().min(1).max(99)
 })
-
-// Single source of truth for pricing
-const getPrice = (price: number, discount: number) =>
-  Math.floor(
-    Math.floor(Number(price || 0) * 85) * (1 - Number(discount || 0) / 100)
-  );
-
-async function fetchProduct(productId: number) {
-  const res = await fetch(`https://dummyjson.com/products/${productId}`, {
-    next: { revalidate: 3600 },
-  });
-  if (!res.ok) throw new Error(`Failed to fetch product ${productId}`);
-  return res.json();
-}
 
 /* ------------------------------ GET ------------------------------ */
 export async function GET(request: Request) {
@@ -100,24 +87,36 @@ export async function GET(request: Request) {
 
     // Fetch each distinct product once, reuse for page rows and subtotal
     const uniqueIds = [...new Set(allItems.map((i) => i.productId))];
-    const productEntries = await Promise.all(
-      uniqueIds.map(async (id) => [id, await fetchProduct(id)] as const)
+    const settled = await Promise.allSettled(
+      uniqueIds.map(async (id) => [id, await fetchCatalogProduct(id)] as const)
     );
-    const productMap = new Map(productEntries);
+    const productMap = new Map<number, Awaited<ReturnType<typeof fetchCatalogProduct>>>();
+    for (const result of settled) {
+      if (result.status === "fulfilled") {
+        const [id, product] = result.value;
+        if (product) {
+          productMap.set(id, product);
+        }
+      }
+    }
 
-    const data = cartItems.map((item) => {
+    const data = cartItems.flatMap((item) => {
       const product = productMap.get(item.productId);
-      return {
-        ...product,
-        cartItemId: item.id,
-        quantity: item.quantity,
-        unitPrice: getPrice(product.price, product.discountPercentage),
-      };
+      if (!product) return [];
+      return [
+        {
+          ...product,
+          cartItemId: item.id,
+          quantity: item.quantity,
+          unitPrice: computeUnitPrice(product.price, product.discountPercentage),
+        },
+      ];
     });
 
     const subtotal = allItems.reduce((sum, i) => {
       const p = productMap.get(i.productId);
-      return sum + getPrice(p.price, p.discountPercentage) * i.quantity;
+      if (!p) return sum;
+      return sum + computeUnitPrice(p.price, p.discountPercentage) * i.quantity;
     }, 0);
 
     return NextResponse.json({

@@ -7,12 +7,10 @@ import BrandLogo from "./BrandLogo";
 import HeartIcon from "@/components/Product/HeartIcon";
 import { useDialogFocus } from "@/lib/use-dialog-focus";
 import { usePathname, useRouter } from "next/navigation";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { toast } from "@/lib/toast";
-import { logoutUser } from "@/store/user-slice";
-import { clearWishlist } from "@/store/wishlist-slice";
 import { Menu } from "@/utils/menu-data";
 import { useCart } from "@/app/context/cartContext";
+import { useWishlist } from "@/hooks/useWishlist";
 import { useIsHydrated } from "@/hooks/useIsHydrated";
 
 interface HeaderProps {
@@ -34,8 +32,7 @@ const categories = [...new Set(Menu.flatMap(group => group.sub))];
 const Header = ({ userInfo }: HeaderProps) => {
   const isLoggedIn = Boolean(userInfo);
   const hydrated = useIsHydrated();
-  const dispatch = useAppDispatch();
-  const storeWishlistCount = useAppSelector(state => state.wishlist.length);
+  const { wishlistCount: storeWishlistCount, resetWishlist } = useWishlist();
   const wishlistCount = hydrated ? storeWishlistCount : 0;
   const router = useRouter();
   const [navigationPending, startNavigation] = useTransition();
@@ -139,8 +136,7 @@ const Header = ({ userInfo }: HeaderProps) => {
       if (!res.ok) throw new Error("Logout failed");
 
       resetCartCount();
-      dispatch(logoutUser()); // clear Redux user + myCart
-      dispatch(clearWishlist());
+      resetWishlist();
       setAccountOpen(false);
       setMobileOpen(false);
 
