@@ -31,7 +31,7 @@ export async function POST(request: Request) {
     response.cookies.set("kh_session", "", {
       httpOnly: true,
       secure: isHttps,
-      sameSite: isHttps ? "none" : "lax",
+      sameSite: "lax",
       expires: new Date(0),
       path: "/",
     });

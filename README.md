@@ -17,7 +17,7 @@ Khareedo is a full-stack e-commerce portfolio application built with **Next.js A
 - **Framework:** Next.js 16 (App Router), React 19, TypeScript
 - **Styling:** Tailwind CSS v4, custom design tokens (light & dark mode)
 - **State & Forms:** React Context, Zod
-- **Database Layer:** Prisma schema & PostgreSQL migrations (includes a stateful in-memory fallback adapter when `DATABASE_URL` is not provisioned)
+- **Database Layer:** Prisma schema & PostgreSQL migrations (non-persistent no-op stub in local development when `DATABASE_URL` is unset; production requires `DATABASE_URL`)
 - **Testing:** Node built-in test runner (`node:test`) via `tsx`
 
 ## Getting Started

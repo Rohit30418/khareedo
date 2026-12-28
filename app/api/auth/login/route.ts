@@ -95,7 +95,7 @@ export async function POST(request: Request) {
     response.cookies.set("kh_session", token, {
       httpOnly: true,
       secure: isHttps,
-      sameSite: isHttps ? "none" : "lax",
+      sameSite: "lax",
       expires: expirationTime,
       path: "/",
     });
